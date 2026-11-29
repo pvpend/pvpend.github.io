@@ -122,14 +122,14 @@
       border: 1px solid rgba(255, 82, 82, 0.45);
       color: var(--danger);
     }
-    .mail-panel {
+    .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .mail-bar {
+    .bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -137,12 +137,12 @@
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .folders {
+    .tabs {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .folder-btn {
+    .tab-btn {
       background: var(--surface-2);
       color: var(--muted);
       border: 1px solid var(--border);
@@ -153,9 +153,9 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
-    .folder-btn.active {
+    .tab-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -168,8 +168,9 @@
       padding: 1px 6px;
       border-radius: 999px;
     }
-    .badge.warn {
-      background: var(--warn);
+    .badge.danger {
+      background: var(--danger);
+      color: #fff;
     }
     .search-box {
       background: var(--surface-2);
@@ -190,16 +191,16 @@
     .msg-row {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-left: 4px solid transparent;
+      border-left: 4px solid var(--success);
       border-radius: 11px;
       padding: 12px 14px;
       cursor: pointer;
       transition: background 0.14s;
     }
     .msg-row:hover { background: var(--surface-3); }
-    .msg-row.unread {
-      border-left-color: var(--accent);
-      background: rgba(124, 77, 255, 0.08);
+    .msg-row.blocked {
+      border-left-color: var(--danger);
+      opacity: 0.9;
     }
     .msg-top {
       display: flex;
@@ -227,9 +228,20 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .reason-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 82, 82, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(255, 82, 82, 0.35);
+    }
     .empty {
       text-align: center;
-      padding: 26px 14px;
+      padding: 24px 14px;
       color: var(--muted);
       font-size: 13px;
       background: var(--surface-2);
@@ -255,32 +267,36 @@
     }
     .reader-body {
       font-size: 14px;
-      white-space: pre-wrap;
       line-height: 1.55;
       margin-bottom: 12px;
+      word-break: break-word;
     }
-    .settings-card {
-      background: var(--surface);
+    .reader-body.plain { white-space: pre-wrap; }
+    .reader-body img, .gallery img {
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 10px;
+      margin: 8px 0;
+      display: block;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      cursor: zoom-in;
     }
-    .settings-head {
+    .gallery {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
       flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .settings-head h2 {
-      font-size: 17px;
-      color: #fff;
+    .gallery img {
+      max-width: 240px;
+      max-height: 180px;
+      object-fit: cover;
+      margin: 0;
     }
-    .settings-grid {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
     }
     .sub-box {
       background: var(--surface-2);
@@ -293,9 +309,7 @@
       margin-bottom: 10px;
       color: #fff;
     }
-    .field {
-      margin-bottom: 11px;
-    }
+    .field { margin-bottom: 10px; }
     .field label {
       display: block;
       font-size: 11.5px;
@@ -310,56 +324,44 @@
       color: #fff;
       padding: 9px 11px;
       border-radius: 9px;
-      font-size: 13.5px;
+      font-size: 13px;
       outline: none;
     }
     .field input:focus, .field textarea:focus, .field select:focus {
       border-color: var(--primary);
     }
     .field textarea {
-      min-height: 80px;
+      min-height: 78px;
       resize: vertical;
     }
     .row {
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
-    .suffix {
-      background: var(--surface-3);
-      border: 1px solid var(--border);
-      color: #c4a7ff;
-      padding: 9px 11px;
-      border-radius: 9px;
+    .status-line {
       font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .addr-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .addr-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-    }
-    .addr-name {
-      font-weight: 700;
-      color: #fff;
-      word-break: break-all;
-    }
-    .addr-sub {
-      font-size: 11px;
       color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .status-line strong { color: var(--success); }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
     }
   </style>
 </head>
@@ -371,7 +373,7 @@
         <div>PvpEnd <span>mail</span></div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-sm" onclick="toggleCompose()">+ Novo E-mail</button>
+        <button class="btn btn-sm" onclick="syncGmailNow()">Buscar Gmail</button>
         <a class="btn btn-outline btn-sm" href="../painel.html">Painel</a>
         <a class="btn btn-outline btn-sm" href="../index.html">Login</a>
       </div>
@@ -379,24 +381,18 @@
 
     <div id="alertBox" class="alert"></div>
 
-    <!-- Área principal: Caixa de Entrada, Spam, Enviados, Lixeira -->
-    <div class="mail-panel">
-      <div class="mail-bar">
-        <div class="folders">
-          <button class="folder-btn active" id="f_inbox" onclick="setFolder('inbox')">
-            Caixa de Entrada <span class="badge" id="b_inbox">0</span>
+    <!-- Caixa de E-mails Limpos vs Deletados/Bloqueados pelo Filtro -->
+    <div class="panel">
+      <div class="bar">
+        <div class="tabs">
+          <button class="tab-btn active" id="t_clean" onclick="setTab('clean')">
+            Recebidos do Gmail <span class="badge" id="b_clean">0</span>
           </button>
-          <button class="folder-btn" id="f_spam" onclick="setFolder('spam')">
-            Spam <span class="badge warn" id="b_spam">0</span>
-          </button>
-          <button class="folder-btn" id="f_sent" onclick="setFolder('sent')">
-            Enviados
-          </button>
-          <button class="folder-btn" id="f_trash" onclick="setFolder('trash')">
-            Lixeira
+          <button class="tab-btn" id="t_blocked" onclick="setTab('blocked')">
+            Deletados pelo Filtro <span class="badge danger" id="b_blocked">0</span>
           </button>
         </div>
-        <input type="text" id="searchInput" class="search-box" placeholder="Buscar e-mail..." oninput="renderMessages()" />
+        <input type="text" id="searchInput" class="search-box" placeholder="Buscar mensagem..." oninput="renderList()" />
       </div>
 
       <div id="msgList" class="msg-list"></div>
@@ -407,107 +403,71 @@
           <button class="btn btn-outline btn-sm" onclick="closeReader()">Fechar</button>
         </div>
         <div id="rMeta" class="reader-meta"></div>
-        <div id="rBody" class="reader-body"></div>
-        <div class="row" style="flex-wrap:wrap;">
-          <button class="btn btn-sm" onclick="replyMail()">Responder</button>
-          <button class="btn btn-outline btn-sm" onclick="toggleSpamCurrent()" id="spamActionBtn">Mover para Spam</button>
-          <button class="btn btn-danger" onclick="trashOrDeleteCurrent()">Excluir</button>
-        </div>
+        <div id="rGallery" class="gallery"></div>
+        <div id="rBody" class="reader-body plain"></div>
+        <button class="btn btn-danger" onclick="deleteCurrent()">Apagar</button>
       </div>
     </div>
 
-    <!-- Novo E-mail -->
-    <div id="composeBox" class="mail-panel" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="font-size:15px;">Novo E-mail</h3>
-        <button class="btn btn-outline btn-sm" onclick="toggleCompose()">Fechar</button>
-      </div>
-      <div class="settings-grid">
-        <div class="field">
-          <label>De</label>
-          <select id="cFrom"></select>
-        </div>
-        <div class="field">
-          <label>Para</label>
-          <input type="email" id="cTo" placeholder="destino@exemplo.com" />
-        </div>
-      </div>
-      <div class="field">
-        <label>Assunto</label>
-        <input type="text" id="cSubject" placeholder="Assunto" />
-      </div>
-      <div class="field">
-        <label>Mensagem</label>
-        <textarea id="cBody" placeholder="Escreva sua mensagem..."></textarea>
-      </div>
-      <button class="btn btn-sm" onclick="sendMail()">Enviar</button>
-    </div>
-
-    <!-- Configurações embaixo -->
-    <div class="settings-card">
-      <div class="settings-head">
-        <h2>Configurações</h2>
-      </div>
-
-      <div class="settings-grid">
+    <!-- Conectar Gmail + Testar Entrada com Filtro Automático -->
+    <div class="panel">
+      <div class="grid-2">
         <div class="sub-box">
-          <h3>Criar E-mail @pvpend.gleeze.com</h3>
+          <h3>Conectar Gmail</h3>
+          <div class="status-line" id="gmailStatus">Conta conectada: <strong>Nenhuma</strong></div>
           <div class="field">
-            <label>Nome do e-mail</label>
-            <div class="row">
-              <input type="text" id="newEmailPrefix" placeholder="Ex: fulano" />
-              <div class="suffix">@pvpend.gleeze.com</div>
-            </div>
+            <label>Seu endereço @gmail.com</label>
+            <input type="email" id="gmailAddress" placeholder="seuemail@gmail.com" />
           </div>
           <div class="field">
-            <label>Encaminhamento (ImprovMX)</label>
-            <input type="email" id="forwardDest" value="pretamel31@gmail.com" />
+            <label>URL JSON / Feed / Webhook do Gmail (opcional)</label>
+            <input type="url" id="gmailFeedUrl" placeholder="https://.../gmail-messages.json" />
           </div>
           <div class="row">
-            <button class="btn btn-sm" style="flex:1;" onclick="createUniqueEmail()">Criar E-mail</button>
-            <a class="btn btn-outline btn-sm" href="https://mail.google.com" target="_blank" rel="noopener">Gmail</a>
+            <button class="btn btn-sm" onclick="connectGmail()">Conectar e Buscar</button>
+            <button class="btn btn-outline btn-sm" onclick="disconnectGmail()">Desconectar</button>
           </div>
-          <div id="addrList" class="addr-list"></div>
         </div>
 
         <div class="sub-box">
-          <h3>Receber Mensagem na Caixa / Spam</h3>
-          <div class="field">
-            <label>E-mail de destino (@pvpend.gleeze.com)</label>
-            <select id="rxTo"></select>
-          </div>
+          <h3>Simular / Receber E-mail do Gmail (Com Filtro Anti-Ameaça)</h3>
           <div class="field">
             <label>Remetente</label>
-            <input type="text" id="rxFrom" placeholder="remetente@site.com" />
+            <input type="text" id="inFrom" placeholder="contato@site.com" />
           </div>
           <div class="field">
             <label>Assunto</label>
-            <input type="text" id="rxSubject" placeholder="Assunto" />
+            <input type="text" id="inSubject" placeholder="Assunto do e-mail" />
           </div>
           <div class="field">
-            <label>Pasta</label>
-            <select id="rxFolder">
-              <option value="inbox">Caixa de Entrada</option>
-              <option value="spam">Spam</option>
-            </select>
+            <label>Imagem (URL ou arquivo)</label>
+            <div class="row">
+              <input type="text" id="inImgUrl" placeholder="https://.../imagem.png" style="flex:1;" />
+              <input type="file" id="inImgFile" accept="image/*" style="width:auto; max-width:190px;" onchange="handleImgFile(this)" />
+            </div>
           </div>
           <div class="field">
-            <label>Conteúdo</label>
-            <textarea id="rxBody" placeholder="Conteúdo do e-mail..."></textarea>
+            <label>Anexo / Conteúdo / Links</label>
+            <textarea id="inBody" placeholder="Escreva o texto, link ou nome de arquivo..."></textarea>
           </div>
-          <button class="btn btn-sm" onclick="receiveMessage()">Receber Mensagem</button>
+          <button class="btn btn-sm" onclick="ingestGmailMessage()">Receber e Filtrar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    const DOMAIN = "pvpend.gleeze.com";
-    const ACCOUNTS_KEY = "pvpend_accounts_v3";
-    const MAIL_KEY = "pvpend_messages_v3";
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Imagem" />
+  </div>
 
-    let activeFolder = "inbox";
+  <script>
+    const GMAIL_CFG_KEY = "pvpend_gmail_cfg_v7_1";
+    const CLEAN_KEY = "pvpend_gmail_clean_v7_1";
+    const BLOCKED_KEY = "pvpend_gmail_blocked_v7_1";
+
+    let activeTab = "clean";
     let selectedId = null;
+    let uploadedImg = "";
 
     function showAlert(msg, isErr = false) {
       const el = document.getElementById("alertBox");
@@ -517,7 +477,7 @@
       window._alertTimer = setTimeout(() => {
         el.className = "alert";
         el.textContent = "";
-      }, 3500);
+      }, 4200);
     }
 
     function loadArr(key) {
@@ -533,178 +493,315 @@
       localStorage.setItem(key, JSON.stringify(v));
     }
 
-    function refreshAccountSelects() {
-      const accounts = loadArr(ACCOUNTS_KEY);
-      const cFrom = document.getElementById("cFrom");
-      const rxTo = document.getElementById("rxTo");
-      const opts = accounts.length
-        ? accounts.map(a => `<option value="${a.email}">${a.email}</option>`).join("")
-        : `<option value="">Nenhum e-mail criado</option>`;
-      cFrom.innerHTML = opts;
-      rxTo.innerHTML = opts;
-    }
-
-    function renderAccounts() {
-      const accounts = loadArr(ACCOUNTS_KEY);
-      const list = document.getElementById("addrList");
-      if (!accounts.length) {
-        list.innerHTML = '<div class="empty" style="padding:12px;">Nenhum e-mail criado.</div>';
-        refreshAccountSelects();
-        return;
+    function loadGmailCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(GMAIL_CFG_KEY)) || { email: "", feedUrl: "" };
+      } catch {
+        return { email: "", feedUrl: "" };
       }
-      list.innerHTML = accounts.map((a, idx) => `
-        <div class="addr-item">
-          <div>
-            <div class="addr-name">${a.email}</div>
-            <div class="addr-sub">→ ${a.forward}</div>
-          </div>
-          <div class="row">
-            <button class="btn btn-outline btn-sm" onclick="copyText('${a.email}')">Copiar</button>
-            <button class="btn btn-danger" onclick="deleteAccount(${idx})">Excluir</button>
-          </div>
-        </div>
-      `).join("");
-      refreshAccountSelects();
     }
 
-    function createUniqueEmail() {
-      const raw = document.getElementById("newEmailPrefix").value.trim().toLowerCase();
-      const forward = document.getElementById("forwardDest").value.trim() || "pretamel31@gmail.com";
-      const clean = raw.replace(/[^a-z0-9._-]/g, "");
-      if (!clean) {
-        showAlert("Digite um nome válido para o e-mail.", true);
-        return;
+    function saveGmailCfg(cfg) {
+      localStorage.setItem(GMAIL_CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function handleImgFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImg = String(reader.result || "");
+        document.getElementById("inImgUrl").value = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openLightbox(src) {
+      if (!src) return;
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.getElementById("lightboxImg").src = "";
+    }
+
+    function inspectThreat(msg) {
+      const text = `${msg.from || ""} ${msg.subject || ""} ${msg.body || ""} ${(msg.images || []).join(" ")}`.toLowerCase();
+      const reasons = [];
+
+      // 1. Golpes e fraudes
+      const scamRegex = /(golpe|fraude|piramide|pirâmide|ganhe dinheiro|dinheiro rapido|dinheiro rápido|pix premiado|resgate seu premio|resgate seu prêmio|conta bloqueada|atualize sua senha|verifique sua conta|token de seguranca|token de segurança|clonar|chave pix|boleto vencido|heranca|herança|loteria|sorteio)/i;
+      if (scamRegex.test(text)) {
+        reasons.push("Golpe / Fraude");
       }
-      const fullEmail = `${clean}@${DOMAIN}`;
-      const accounts = loadArr(ACCOUNTS_KEY);
-      const exists = accounts.some(a => a.email.toLowerCase() === fullEmail.toLowerCase());
-      if (exists) {
-        showAlert(`Erro: o e-mail ${fullEmail} já existe e não pode ser usado novamente.`, true);
-        return;
+
+      // 2. Vírus e arquivos perigosos
+      const virusWordRegex = /(virus|vírus|trojan|malware|ransomware|keylogger|exploit|payload)/i;
+      const virusExtRegex = /\.(exe|bat|cmd|com|scr|pif|vbs|vbe|js|jse|wsf|wsh|msi|msp|apk|jar|hta|ps1|reg|iso|img|dmg)(?:[\s"')\]>]|$)/i;
+      const virusMimeRegex = /application\/(x-msdownload|x-msdos-program|vnd\.android\.package-archive|x-sh)/i;
+      if (virusWordRegex.test(text) || virusExtRegex.test(text) || virusMimeRegex.test(text)) {
+        reasons.push("Vírus / Arquivo perigoso");
       }
-      accounts.unshift({ email: fullEmail, forward });
-      saveArr(ACCOUNTS_KEY, accounts);
-      document.getElementById("newEmailPrefix").value = "";
-      renderAccounts();
-      showAlert(`E-mail ${fullEmail} criado com sucesso!`);
+
+      // 3. Pornografia / conteúdo adulto explícito
+      const adultRegex = /(porn|porno|pornô|pornografia|xxx|nsfw|hentai|camgirl|onlyfans|sexo explicito|sexo explícito|nudez|acompanhante sexual|erotico|erótico)/i;
+      if (adultRegex.test(text)) {
+        reasons.push("Pornografia / Conteúdo adulto");
+      }
+
+      // 4. Sites falsos / phishing de login / encurtadores suspeitos
+      const fakeSiteTextRegex = /(site falso|pagina falsa|página falsa|login falso|clone|segunda via falsa|suporte falso|central de atendimento)/i;
+      const fakeUrlRegex = /https?:\/\/[^\s]*(login-|seguranca-|atualizacao-|banco-|caixa-|bradesco-|itau-|nubank-|gov-br|correios-|netflix-|paypal-|apple-|microsoft-)/i;
+      const shortenerRegex = /https?:\/\/(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|is\.gd)/i;
+      if (fakeSiteTextRegex.test(text) || fakeUrlRegex.test(text) || shortenerRegex.test(text)) {
+        reasons.push("Site falso / Phishing");
+      }
+
+      return reasons;
     }
 
-    function deleteAccount(idx) {
-      const accounts = loadArr(ACCOUNTS_KEY);
-      accounts.splice(idx, 1);
-      saveArr(ACCOUNTS_KEY, accounts);
-      renderAccounts();
-      showAlert("E-mail removido.");
-    }
-
-    function copyText(t) {
-      navigator.clipboard.writeText(t);
-      showAlert(`Copiado: ${t}`);
-    }
-
-    function updateBadges() {
-      const msgs = loadArr(MAIL_KEY);
-      const unreadInbox = msgs.filter(m => m.folder === "inbox" && !m.read).length;
-      const unreadSpam = msgs.filter(m => m.folder === "spam" && !m.read).length;
-      document.getElementById("b_inbox").textContent = String(unreadInbox);
-      document.getElementById("b_spam").textContent = String(unreadSpam);
-    }
-
-    function setFolder(folder) {
-      activeFolder = folder;
-      selectedId = null;
-      closeReader();
-      ["inbox", "spam", "sent", "trash"].forEach(f => {
-        document.getElementById("f_" + f).classList.toggle("active", f === folder);
+    function sanitizeHtml(html) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(html || ""), "text/html");
+      doc.querySelectorAll("script, iframe, object, embed, link[rel='import']").forEach(el => el.remove());
+      doc.querySelectorAll("*").forEach(el => {
+        [...el.attributes].forEach(attr => {
+          if (attr.name.toLowerCase().startsWith("on")) {
+            el.removeAttribute(attr.name);
+          }
+          if (["href", "src"].includes(attr.name.toLowerCase())) {
+            const val = attr.value.trim().toLowerCase();
+            if (val.startsWith("javascript:")) {
+              el.removeAttribute(attr.name);
+            }
+          }
+        });
       });
-      renderMessages();
+      return doc.body.innerHTML;
     }
 
-    function receiveMessage() {
-      const to = document.getElementById("rxTo").value;
-      if (!to) {
-        showAlert("Crie um e-mail @pvpend.gleeze.com primeiro nas configurações.", true);
+    function stripHtml(str) {
+      const div = document.createElement("div");
+      div.innerHTML = String(str || "");
+      return (div.textContent || div.innerText || "").trim();
+    }
+
+    function updateGmailStatus() {
+      const cfg = loadGmailCfg();
+      const el = document.getElementById("gmailStatus");
+      if (cfg.email) {
+        el.innerHTML = `Conta conectada: <strong>${cfg.email}</strong>`;
+      } else {
+        el.innerHTML = `Conta conectada: <strong>Nenhuma</strong>`;
+      }
+    }
+
+    async function connectGmail() {
+      const email = document.getElementById("gmailAddress").value.trim().toLowerCase();
+      const feedUrl = document.getElementById("gmailFeedUrl").value.trim();
+      if (!email || !email.includes("@")) {
+        showAlert("Informe um endereço de Gmail válido.", true);
         return;
       }
-      const from = document.getElementById("rxFrom").value.trim() || "remetente@site.com";
-      const subject = document.getElementById("rxSubject").value.trim() || "(Sem assunto)";
-      const folder = document.getElementById("rxFolder").value;
-      const body = document.getElementById("rxBody").value.trim();
+      saveGmailCfg({ email, feedUrl });
+      updateGmailStatus();
+      showAlert(`Gmail ${email} conectado!`);
+      if (feedUrl) {
+        await syncGmailNow(false);
+      }
+    }
 
-      const msgs = loadArr(MAIL_KEY);
-      msgs.unshift({
-        id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    function disconnectGmail() {
+      saveGmailCfg({ email: "", feedUrl: "" });
+      document.getElementById("gmailAddress").value = "";
+      document.getElementById("gmailFeedUrl").value = "";
+      updateGmailStatus();
+      showAlert("Gmail desconectado.");
+    }
+
+    function processIncomingBatch(items) {
+      const cleanArr = loadArr(CLEAN_KEY);
+      const blockedArr = loadArr(BLOCKED_KEY);
+      const existingIds = new Set([...cleanArr.map(x => x.id), ...blockedArr.map(x => x.id)]);
+
+      let accepted = 0;
+      let deletedByFilter = 0;
+
+      items.forEach((raw, idx) => {
+        const msg = {
+          id: String(raw.id || ("gm_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5))),
+          from: String(raw.from || raw.sender || "remetente@gmail.com"),
+          to: String(raw.to || loadGmailCfg().email || "usuario@gmail.com"),
+          subject: String(raw.subject || "(Sem assunto)"),
+          body: String(raw.body || raw.html || raw.text || raw.content || ""),
+          images: Array.isArray(raw.images) ? raw.images.filter(Boolean) : (raw.image ? [raw.image] : []),
+          date: String(raw.date || new Date().toLocaleString("pt-BR"))
+        };
+
+        if (existingIds.has(msg.id)) return;
+        existingIds.add(msg.id);
+
+        const reasons = inspectThreat(msg);
+        if (reasons.length > 0) {
+          blockedArr.unshift({ ...msg, reasons });
+          deletedByFilter++;
+        } else {
+          cleanArr.unshift(msg);
+          accepted++;
+        }
+      });
+
+      saveArr(CLEAN_KEY, cleanArr);
+      saveArr(BLOCKED_KEY, blockedArr);
+      renderList();
+      return { accepted, deletedByFilter };
+    }
+
+    async function syncGmailNow(silent = false) {
+      const cfg = loadGmailCfg();
+      const url = document.getElementById("gmailFeedUrl").value.trim() || cfg.feedUrl;
+      if (!url) {
+        if (!silent) showAlert("Informe a URL do feed/JSON do Gmail para buscar mensagens.", true);
+        return;
+      }
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data.messages) ? data.messages : []);
+        const { accepted, deletedByFilter } = processIncomingBatch(list);
+        if (!silent) {
+          showAlert(`Sincronizado: ${accepted} recebido(s) e ${deletedByFilter} deletado(s) pelo filtro.`);
+        }
+      } catch (err) {
+        if (!silent) showAlert("Erro ao buscar Gmail: " + err.message, true);
+      }
+    }
+
+    function ingestGmailMessage() {
+      const cfg = loadGmailCfg();
+      const from = document.getElementById("inFrom").value.trim() || "remetente@gmail.com";
+      const to = cfg.email || "usuario@gmail.com";
+      const subject = document.getElementById("inSubject").value.trim() || "(Sem assunto)";
+      const body = document.getElementById("inBody").value.trim();
+      const imgUrl = document.getElementById("inImgUrl").value.trim();
+      const images = [];
+      if (uploadedImg) {
+        images.push(uploadedImg);
+      } else if (imgUrl && (imgUrl.startsWith("http://") || imgUrl.startsWith("https://") || imgUrl.startsWith("data:image/"))) {
+        images.push(imgUrl);
+      }
+
+      const { accepted, deletedByFilter } = processIncomingBatch([{
+        id: "m_" + Date.now(),
         from,
         to,
         subject,
         body,
-        folder,
-        read: false,
+        images,
         date: new Date().toLocaleString("pt-BR")
-      });
-      saveArr(MAIL_KEY, msgs);
+      }]);
 
-      document.getElementById("rxFrom").value = "";
-      document.getElementById("rxSubject").value = "";
-      document.getElementById("rxBody").value = "";
+      document.getElementById("inFrom").value = "";
+      document.getElementById("inSubject").value = "";
+      document.getElementById("inImgUrl").value = "";
+      document.getElementById("inImgFile").value = "";
+      document.getElementById("inBody").value = "";
+      uploadedImg = "";
 
-      setFolder(folder);
-      showAlert(folder === "spam" ? "Mensagem enviada para Spam." : "Nova mensagem recebida na Caixa de Entrada.");
+      if (deletedByFilter > 0) {
+        setTab("blocked");
+        showAlert("Ameaça detectada e deletada automaticamente pelo filtro!", true);
+      } else if (accepted > 0) {
+        setTab("clean");
+        showAlert("E-mail seguro recebido do Gmail!");
+      }
     }
 
-    function renderMessages() {
+    function setTab(tab) {
+      activeTab = tab;
+      selectedId = null;
+      closeReader();
+      document.getElementById("t_clean").classList.toggle("active", tab === "clean");
+      document.getElementById("t_blocked").classList.toggle("active", tab === "blocked");
+      renderList();
+    }
+
+    function updateBadges() {
+      document.getElementById("b_clean").textContent = String(loadArr(CLEAN_KEY).length);
+      document.getElementById("b_blocked").textContent = String(loadArr(BLOCKED_KEY).length);
+    }
+
+    function renderList() {
       updateBadges();
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const msgs = loadArr(MAIL_KEY).filter(m => m.folder === activeFolder);
-      const filtered = msgs.filter(m =>
+      const source = activeTab === "clean" ? loadArr(CLEAN_KEY) : loadArr(BLOCKED_KEY);
+      const filtered = source.filter(m =>
         (m.subject || "").toLowerCase().includes(q) ||
         (m.from || "").toLowerCase().includes(q) ||
-        (m.to || "").toLowerCase().includes(q) ||
-        (m.body || "").toLowerCase().includes(q)
+        stripHtml(m.body || "").toLowerCase().includes(q)
       );
-
-      const folderNames = {
-        inbox: "Caixa de Entrada",
-        spam: "Spam",
-        sent: "Enviados",
-        trash: "Lixeira"
-      };
 
       const container = document.getElementById("msgList");
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty">Nenhuma mensagem em ${folderNames[activeFolder] || "pasta"}.</div>`;
+        container.innerHTML = `<div class="empty">${activeTab === "clean" ? "Nenhuma mensagem recebida do Gmail." : "Nenhuma ameaça deletada ainda."}</div>`;
         return;
       }
 
       container.innerHTML = filtered.map(m => {
-        const unreadCls = (!m.read && (activeFolder === "inbox" || activeFolder === "spam")) ? "unread" : "";
+        const hasImg = (Array.isArray(m.images) && m.images.length > 0) || /<img\b/i.test(m.body || "");
+        const imgTag = hasImg ? ' <span style="color:var(--accent); font-size:11px;">[imagem]</span>' : "";
+        const reasonsHtml = Array.isArray(m.reasons) && m.reasons.length
+          ? `<div class="reason-pill">Deletado: ${m.reasons.join(" • ")}</div>`
+          : "";
         return `
-          <div class="msg-row ${unreadCls}" onclick="openMessage('${m.id}')">
+          <div class="msg-row ${activeTab === "blocked" ? "blocked" : ""}" onclick="openMsg('${m.id}')">
             <div class="msg-top">
-              <span class="msg-from">${activeFolder === "sent" ? ("Para: " + m.to) : m.from}</span>
+              <span class="msg-from">${m.from}</span>
               <span>${m.date}</span>
             </div>
-            <div class="msg-subj">${m.subject || "(Sem assunto)"}</div>
-            <div class="msg-prev">${m.to} — ${m.body || ""}</div>
+            <div class="msg-subj">${m.subject}${imgTag}</div>
+            <div class="msg-prev">${stripHtml(m.body || "")}</div>
+            ${reasonsHtml}
           </div>
         `;
       }).join("");
     }
 
-    function openMessage(id) {
-      const msgs = loadArr(MAIL_KEY);
-      const m = msgs.find(x => x.id === id);
+    function openMsg(id) {
+      const source = activeTab === "clean" ? loadArr(CLEAN_KEY) : loadArr(BLOCKED_KEY);
+      const m = source.find(x => x.id === id);
       if (!m) return;
-      if (!m.read) {
-        m.read = true;
-        saveArr(MAIL_KEY, msgs);
-        renderMessages();
-      }
       selectedId = id;
+
       document.getElementById("rSubject").textContent = m.subject || "(Sem assunto)";
-      document.getElementById("rMeta").innerHTML = `<strong>De:</strong> ${m.from}<br/><strong>Para:</strong> ${m.to}<br/><strong>Data:</strong> ${m.date}`;
-      document.getElementById("rBody").textContent = m.body || "";
-      document.getElementById("spamActionBtn").textContent = m.folder === "spam" ? "Mover para Caixa de Entrada" : "Mover para Spam";
+      const filterInfo = Array.isArray(m.reasons) && m.reasons.length
+        ? `<br/><span style="color:var(--danger); font-weight:700;">Motivo do bloqueio: ${m.reasons.join(", ")}</span>`
+        : "";
+      document.getElementById("rMeta").innerHTML = `<strong>De:</strong> ${m.from}<br/><strong>Para:</strong> ${m.to}<br/><strong>Data:</strong> ${m.date}${filterInfo}`;
+
+      const gallery = document.getElementById("rGallery");
+      const imgs = Array.isArray(m.images) ? m.images.filter(Boolean) : [];
+      gallery.innerHTML = imgs.length
+        ? imgs.map(src => `<img src="${src}" alt="Imagem" onclick="openLightbox('${src.replace(/'/g, "%27")}')" />`).join("")
+        : "";
+
+      const bodyEl = document.getElementById("rBody");
+      const hasHtml = /<[a-z][\s\S]*>/i.test(m.body || "");
+      if (hasHtml) {
+        bodyEl.classList.remove("plain");
+        bodyEl.innerHTML = sanitizeHtml(m.body || "");
+        bodyEl.querySelectorAll("img").forEach(img => {
+          img.style.cursor = "zoom-in";
+          img.addEventListener("click", () => openLightbox(img.src));
+        });
+      } else {
+        bodyEl.classList.add("plain");
+        bodyEl.textContent = m.body || "";
+      }
+
       document.getElementById("reader").classList.add("open");
     }
 
@@ -713,94 +810,21 @@
       document.getElementById("reader").classList.remove("open");
     }
 
-    function toggleSpamCurrent() {
+    function deleteCurrent() {
       if (!selectedId) return;
-      const msgs = loadArr(MAIL_KEY);
-      const m = msgs.find(x => x.id === selectedId);
-      if (!m) return;
-      m.folder = m.folder === "spam" ? "inbox" : "spam";
-      saveArr(MAIL_KEY, msgs);
+      const key = activeTab === "clean" ? CLEAN_KEY : BLOCKED_KEY;
+      const next = loadArr(key).filter(x => x.id !== selectedId);
+      saveArr(key, next);
       closeReader();
-      renderMessages();
-      showAlert(m.folder === "spam" ? "Movido para Spam." : "Movido para Caixa de Entrada.");
+      renderList();
+      showAlert("Mensagem apagada.");
     }
 
-    function trashOrDeleteCurrent() {
-      if (!selectedId) return;
-      let msgs = loadArr(MAIL_KEY);
-      const m = msgs.find(x => x.id === selectedId);
-      if (!m) return;
-      if (m.folder === "trash") {
-        msgs = msgs.filter(x => x.id !== selectedId);
-        showAlert("Mensagem excluída permanentemente.");
-      } else {
-        m.folder = "trash";
-        showAlert("Movido para Lixeira.");
-      }
-      saveArr(MAIL_KEY, msgs);
-      closeReader();
-      renderMessages();
-    }
-
-    function replyMail() {
-      if (!selectedId) return;
-      const m = loadArr(MAIL_KEY).find(x => x.id === selectedId);
-      if (!m) return;
-      document.getElementById("composeBox").style.display = "block";
-      document.getElementById("cFrom").value = m.to || "";
-      document.getElementById("cTo").value = m.from || "";
-      document.getElementById("cSubject").value = "Re: " + (m.subject || "");
-      document.getElementById("cBody").focus();
-    }
-
-    function toggleCompose() {
-      const box = document.getElementById("composeBox");
-      const open = box.style.display === "none";
-      box.style.display = open ? "block" : "none";
-      if (open) {
-        refreshAccountSelects();
-        document.getElementById("cTo").focus();
-      }
-    }
-
-    function sendMail() {
-      const from = document.getElementById("cFrom").value;
-      if (!from) {
-        showAlert("Crie um e-mail @pvpend.gleeze.com primeiro nas configurações.", true);
-        return;
-      }
-      const to = document.getElementById("cTo").value.trim();
-      const subject = document.getElementById("cSubject").value.trim();
-      const body = document.getElementById("cBody").value.trim();
-      if (!to || !to.includes("@")) {
-        showAlert("Digite um e-mail de destino válido.", true);
-        return;
-      }
-      const msgs = loadArr(MAIL_KEY);
-      msgs.unshift({
-        id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        from,
-        to,
-        subject,
-        body,
-        folder: "sent",
-        read: true,
-        date: new Date().toLocaleString("pt-BR")
-      });
-      saveArr(MAIL_KEY, msgs);
-
-      document.getElementById("cTo").value = "";
-      document.getElementById("cSubject").value = "";
-      document.getElementById("cBody").value = "";
-      document.getElementById("composeBox").style.display = "none";
-
-      setFolder("sent");
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      showAlert("E-mail enviado!");
-    }
-
-    renderAccounts();
-    renderMessages();
+    const initCfg = loadGmailCfg();
+    document.getElementById("gmailAddress").value = initCfg.email || "";
+    document.getElementById("gmailFeedUrl").value = initCfg.feedUrl || "";
+    updateGmailStatus();
+    renderList();
   </script>
 </body>
 </html>
