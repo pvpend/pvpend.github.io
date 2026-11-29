@@ -239,6 +239,78 @@
     }
     .btn-oauth:hover { background: #f8f7fc; border-color: #c2bfd1; }
     .btn-oauth:disabled { opacity: 0.65; cursor: not-allowed; }
+    .account-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .account-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      background: #fff;
+    }
+    .account-item:hover {
+      background: #f8f7fc;
+      border-color: var(--primary);
+    }
+    .account-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .account-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .account-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-email {
+      font-size: 12.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e6f4ea;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+    .account-status.disconnected {
+      background: #fce8e6;
+      color: var(--danger);
+    }
     .footer {
       display: flex;
       justify-content: space-between;
@@ -271,6 +343,17 @@
 
       <div id="alertBox" class="msg"></div>
 
+      <!-- ETAPA 0: ESCOLHER UMA CONTA (SE JÁ HOUVER CONTAS SALVAS NESTE DISPOSITIVO) -->
+      <div id="stepAccountChooser" class="hidden">
+        <h1>Escolha uma conta</h1>
+        <p class="subtitle" id="chooserSubtitle">Para continuar no Equipy PvpEnd ID</p>
+        <div id="savedAccountsList" class="account-list"></div>
+        <button type="button" class="btn-oauth" onclick="chooseAnotherAccount()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span>Escolher outra conta</span>
+        </button>
+      </div>
+
       <!-- ETAPA 1: EMAIL / USUÁRIO -->
       <div id="stepLoginEmail">
         <h1>Entrar</h1>
@@ -281,6 +364,7 @@
         <div class="links">
           <div>Não tem uma conta? <button type="button" class="link-btn" onclick="switchMode('register')">Crie uma!</button></div>
           <button type="button" class="link-btn" onclick="resetPasswordFlow()">Não consegue acessar sua conta?</button>
+          <button type="button" class="link-btn hidden" id="btnBackToChooser" onclick="showAccountChooser()">Voltar para escolher uma conta</button>
         </div>
         <button type="button" class="btn-primary" onclick="nextToPassword()">Avançar</button>
       </div>
@@ -292,7 +376,7 @@
           <span id="pillEmailText">usuario@pvpend.github.io</span>
         </div>
         <h1>Inserir senha</h1>
-        <p class="subtitle">Digite a senha da sua conta Equipy</p>
+        <p class="subtitle" id="passSubtitle">Digite a senha da sua conta Equipy</p>
         <div class="input-group">
           <input type="password" id="loginPassword" placeholder="Sua senha" autocomplete="current-password" />
         </div>
@@ -377,6 +461,8 @@
     import {
       getAuth,
       onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
@@ -385,7 +471,8 @@
       sendSignInLinkToEmail,
       isSignInWithEmailLink,
       signInWithEmailLink,
-      sendPasswordResetEmail
+      sendPasswordResetEmail,
+      signOut
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -401,6 +488,9 @@
     const auth = getAuth(app);
     auth.languageCode = 'pt';
 
+    // Mantém a sessão salva neste dispositivo até o usuário clicar explicitamente em "Sair"
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const DOMAIN = 'pvpend.github.io';
 
     // Suporte para redirecionamento OAuth de apps externos usando a API Key gerada no Painel
@@ -410,6 +500,7 @@
     const extAppSupport = params.get('support');
     const extRedirect = params.get('redirect');
     const extApiKey = params.get('api_key');
+    const isExternalOAuth = Boolean(extAppName || extApiKey || extRedirect);
 
     if (extAppName || extApiKey) {
       const banner = document.getElementById('oauthAppBanner');
@@ -423,8 +514,153 @@
       }
     }
 
+    // Identificador exclusivo deste dispositivo/navegador
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem('pvpend_device_id');
+      if (!devId) {
+        const arr = new Uint8Array(12);
+        crypto.getRandomValues(arr);
+        devId = 'dev_' + Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('pvpend_device_id', devId);
+      }
+      return devId;
+    }
+
+    // Detecta o nome amigável do dispositivo (ex: Samsung Galaxy S23, Windows PC, iPhone, etc.)
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      let name = 'Dispositivo Desconhecido';
+      let type = 'desktop';
+
+      if (/Android/i.test(ua)) {
+        type = 'mobile';
+        const match = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
+        if (match && match[1]) {
+          let model = match[1].replace(/\sBuild\/.*$/i, '').trim();
+          if (/^SM-/i.test(model)) {
+            name = 'Samsung Galaxy (' + model + ')';
+          } else if (/samsung/i.test(model)) {
+            name = model;
+          } else if (/moto/i.test(model)) {
+            name = 'Motorola ' + model;
+          } else if (/redmi|poco|mi\s/i.test(model)) {
+            name = 'Xiaomi ' + model;
+          } else {
+            name = model;
+          }
+        } else {
+          name = 'Celular Android';
+        }
+      } else if (/iPhone/i.test(ua)) {
+        type = 'mobile';
+        name = 'Apple iPhone';
+      } else if (/iPad/i.test(ua)) {
+        type = 'tablet';
+        name = 'Apple iPad';
+      } else if (/Windows NT/i.test(ua)) {
+        type = 'desktop';
+        name = 'PC Windows';
+      } else if (/Macintosh|Mac OS X/i.test(ua)) {
+        type = 'desktop';
+        name = 'Mac';
+      } else if (/Linux/i.test(ua)) {
+        type = 'desktop';
+        name = 'PC Linux';
+      }
+
+      let browser = 'Navegador';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+      else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+      else if (/Safari\//i.test(ua)) browser = 'Safari';
+      else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+      return {
+        deviceId: getOrCreateDeviceId(),
+        deviceName: name,
+        browser: browser,
+        type: type
+      };
+    }
+
+    // Gerenciamento de contas cadastradas neste dispositivo
+    function getDeviceAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('pvpend_device_accounts') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDeviceAccounts(list) {
+      localStorage.setItem('pvpend_device_accounts', JSON.stringify(list));
+    }
+
+    // Registra/atualiza o dispositivo na lista de dispositivos conectados daquela conta
+    function registerDeviceForAccount(uid) {
+      const info = detectDeviceInfo();
+      const key = 'pvpend_account_devices_' + uid;
+      let devices = [];
+      try {
+        devices = JSON.parse(localStorage.getItem(key) || '[]');
+      } catch {
+        devices = [];
+      }
+      const idx = devices.findIndex(d => d.deviceId === info.deviceId);
+      const now = new Date().toLocaleString('pt-BR');
+      if (idx >= 0) {
+        devices[idx].deviceName = info.deviceName;
+        devices[idx].browser = info.browser;
+        devices[idx].lastActive = now;
+        devices[idx].connected = true;
+      } else {
+        devices.unshift({
+          deviceId: info.deviceId,
+          deviceName: info.deviceName,
+          browser: info.browser,
+          type: info.type,
+          lastActive: now,
+          connected: true
+        });
+      }
+      localStorage.setItem(key, JSON.stringify(devices));
+    }
+
+    // Verifica se este dispositivo foi desconectado remotamente ou no painel para esta conta
+    function isDeviceDisconnectedForAccount(uid) {
+      const devId = getOrCreateDeviceId();
+      const key = 'pvpend_account_devices_' + uid;
+      try {
+        const devices = JSON.parse(localStorage.getItem(key) || '[]');
+        const found = devices.find(d => d.deviceId === devId);
+        if (found && found.connected === false) {
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function upsertDeviceAccount(sessionData, connected = true) {
+      const list = getDeviceAccounts();
+      const idx = list.findIndex(a => a.uid === sessionData.uid || (a.email && a.email === sessionData.email));
+      const entry = {
+        uid: sessionData.uid,
+        id: sessionData.id,
+        nome: sessionData.nome,
+        email: sessionData.email,
+        foto: sessionData.foto || '',
+        user_key: sessionData.user_key,
+        connected: connected
+      };
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...entry };
+      } else {
+        list.unshift(entry);
+      }
+      saveDeviceAccounts(list);
+    }
+
     function generateUniqueKeyForUser(uid) {
-      // Gera uma chave única e determinística misturando o UID exclusivo do Firebase + entropia armazenada
       const storageKey = 'pvpend_user_key_' + uid;
       let existing = localStorage.getItem(storageKey);
       if (!existing) {
@@ -438,17 +674,9 @@
       return existing;
     }
 
-    function handlePostLogin(user) {
-      const userKey = generateUniqueKeyForUser(user.uid);
-      const sessionData = {
-        id: 'eqp_' + user.uid.slice(0, 10),
-        uid: user.uid,
-        nome: user.displayName || (user.email ? user.email.split('@')[0] : 'Usuário Equipy'),
-        email: user.email || '',
-        foto: user.photoURL || '',
-        user_key: userKey
-      };
+    function completeRedirectOrPanel(sessionData) {
       localStorage.setItem('pvpend_session', JSON.stringify(sessionData));
+      localStorage.setItem('pvpend_active_uid', sessionData.uid);
 
       if (extRedirect) {
         try {
@@ -465,6 +693,117 @@
       }
       window.location.href = 'painel.html';
     }
+
+    function handlePostLogin(user) {
+      const userKey = generateUniqueKeyForUser(user.uid);
+      const sessionData = {
+        id: 'eqp_' + user.uid.slice(0, 10),
+        uid: user.uid,
+        nome: user.displayName || (user.email ? user.email.split('@')[0] : 'Usuário Equipy'),
+        email: user.email || '',
+        foto: user.photoURL || '',
+        user_key: userKey
+      };
+      registerDeviceForAccount(user.uid);
+      upsertDeviceAccount(sessionData, true);
+      completeRedirectOrPanel(sessionData);
+    }
+
+    // Se houver um e-mail pré-selecionado que estava desconectado, exige login novamente
+    let pendingVerifyEmail = null;
+
+    function renderAccountChooser() {
+      const accounts = getDeviceAccounts();
+      const listEl = document.getElementById('savedAccountsList');
+      const subEl = document.getElementById('chooserSubtitle');
+
+      if (extAppName) {
+        subEl.textContent = 'Para continuar em ' + extAppName;
+      } else {
+        subEl.textContent = 'Para continuar no Equipy PvpEnd ID';
+      }
+
+      listEl.innerHTML = accounts.map((acc, index) => {
+        const isDisconnected = !acc.connected || isDeviceDisconnectedForAccount(acc.uid);
+        const avatarHtml = acc.foto
+          ? `<img src="${acc.foto}" alt="${acc.nome}" />`
+          : (acc.nome || 'U').charAt(0).toUpperCase();
+        const badgeHtml = isDisconnected
+          ? `<span class="account-status disconnected">Verificar e-mail</span>`
+          : `<span class="account-status">Conectada</span>`;
+
+        return `
+          <div class="account-item" onclick="selectSavedAccount(${index})">
+            <div class="account-avatar">${avatarHtml}</div>
+            <div class="account-meta">
+              <div class="account-name">${acc.nome || 'Usuário Equipy'}</div>
+              <div class="account-email">${acc.email || ''}</div>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.showAccountChooser = function() {
+      clearAlert();
+      const accounts = getDeviceAccounts();
+      if (!accounts.length) {
+        switchMode('login');
+        return;
+      }
+      document.getElementById('stepAccountChooser').classList.remove('hidden');
+      document.getElementById('stepLoginEmail').classList.add('hidden');
+      document.getElementById('stepLoginPass').classList.add('hidden');
+      document.getElementById('stepRegister').classList.add('hidden');
+      document.getElementById('stepEmailLink').classList.add('hidden');
+      renderAccountChooser();
+    };
+
+    window.chooseAnotherAccount = function() {
+      pendingVerifyEmail = null;
+      switchMode('login');
+      const backBtn = document.getElementById('btnBackToChooser');
+      if (getDeviceAccounts().length > 0) {
+        backBtn.classList.remove('hidden');
+      }
+      document.getElementById('loginIdentifier').value = '';
+      document.getElementById('loginIdentifier').focus();
+    };
+
+    window.selectSavedAccount = async function(index) {
+      clearAlert();
+      const accounts = getDeviceAccounts();
+      const acc = accounts[index];
+      if (!acc) return;
+
+      const isDisconnected = !acc.connected || isDeviceDisconnectedForAccount(acc.uid);
+      if (isDisconnected) {
+        // Dispositivo foi desconectado: exige verificar o e-mail e fazer login novamente
+        pendingVerifyEmail = acc.email;
+        document.getElementById('stepAccountChooser').classList.add('hidden');
+        document.getElementById('stepLoginEmail').classList.remove('hidden');
+        document.getElementById('loginIdentifier').value = '';
+        if (getDeviceAccounts().length > 0) {
+          document.getElementById('btnBackToChooser').classList.remove('hidden');
+        }
+        showAlert('Este dispositivo foi desconectado desta conta. Confirme seu e-mail e faça login novamente para entrar.', 'error');
+        document.getElementById('loginIdentifier').focus();
+        return;
+      }
+
+      // Conta conectada neste dispositivo: entra direto!
+      const sessionData = {
+        id: acc.id || ('eqp_' + acc.uid.slice(0, 10)),
+        uid: acc.uid,
+        nome: acc.nome,
+        email: acc.email,
+        foto: acc.foto || '',
+        user_key: acc.user_key || generateUniqueKeyForUser(acc.uid)
+      };
+      registerDeviceForAccount(acc.uid);
+      completeRedirectOrPanel(sessionData);
+    };
 
     if (isSignInWithEmailLink(auth, window.location.href)) {
       let emailForSignIn = window.localStorage.getItem('emailForSignIn');
@@ -483,9 +822,70 @@
       }
     }
 
-    onAuthStateChanged(auth, (user) => {
+    // Decide qual tela mostrar ao abrir index.html
+    let initialAuthChecked = false;
+    onAuthStateChanged(auth, async (user) => {
+      if (initialAuthChecked) return;
+      initialAuthChecked = true;
+
       if (user) {
-        handlePostLogin(user);
+        // Verifica se este dispositivo foi desconectado para essa conta
+        if (isDeviceDisconnectedForAccount(user.uid)) {
+          const accounts = getDeviceAccounts();
+          const idx = accounts.findIndex(a => a.uid === user.uid);
+          if (idx >= 0) {
+            accounts[idx].connected = false;
+            saveDeviceAccounts(accounts);
+          }
+          localStorage.removeItem('pvpend_session');
+          localStorage.removeItem('pvpend_active_uid');
+          await signOut(auth);
+          if (getDeviceAccounts().length > 0) {
+            showAccountChooser();
+          } else {
+            switchMode('login');
+          }
+          return;
+        }
+
+        // Garante que a conta está registrada neste dispositivo
+        const userKey = generateUniqueKeyForUser(user.uid);
+        const sessionData = {
+          id: 'eqp_' + user.uid.slice(0, 10),
+          uid: user.uid,
+          nome: user.displayName || (user.email ? user.email.split('@')[0] : 'Usuário Equipy'),
+          email: user.email || '',
+          foto: user.photoURL || '',
+          user_key: userKey
+        };
+        registerDeviceForAccount(user.uid);
+        upsertDeviceAccount(sessionData, true);
+
+        // Se veio de um site externo (Login com Equipy PvpEnd), vai para "Escolha uma conta"
+        if (isExternalOAuth) {
+          showAccountChooser();
+          return;
+        }
+
+        // Se já está logado neste dispositivo, continua conectado no painel e só sai quando clicar em Sair
+        const activeUid = localStorage.getItem('pvpend_active_uid');
+        if (activeUid === user.uid || localStorage.getItem('pvpend_session')) {
+          completeRedirectOrPanel(sessionData);
+          return;
+        }
+      }
+
+      // Se não há sessão ativa no momento:
+      // Caso existam contas cadastradas neste dispositivo, mostra "Escolha uma conta" se veio de OAuth externo
+      // ou se houver contas salvas; caso contrário, fica na tela de login!
+      const savedAccounts = getDeviceAccounts();
+      if (savedAccounts.length > 0 && isExternalOAuth) {
+        showAccountChooser();
+      } else if (savedAccounts.length > 0 && savedAccounts.some(a => a.connected && !isDeviceDisconnectedForAccount(a.uid))) {
+        showAccountChooser();
+      } else {
+        // Se não tiver nenhuma conta conectada, fica no login (não vai para outra coisa)
+        switchMode('login');
       }
     });
 
@@ -523,6 +923,7 @@
 
     window.switchMode = function(mode) {
       clearAlert();
+      document.getElementById('stepAccountChooser').classList.add('hidden');
       document.getElementById('stepLoginEmail').classList.add('hidden');
       document.getElementById('stepLoginPass').classList.add('hidden');
       document.getElementById('stepRegister').classList.add('hidden');
@@ -535,6 +936,12 @@
         document.getElementById('magicEmailInput').focus();
       } else {
         document.getElementById('stepLoginEmail').classList.remove('hidden');
+        const backBtn = document.getElementById('btnBackToChooser');
+        if (getDeviceAccounts().length > 0) {
+          backBtn.classList.remove('hidden');
+        } else {
+          backBtn.classList.add('hidden');
+        }
       }
     };
 
@@ -544,6 +951,10 @@
       const email = normalizeEmail(raw);
       if (!email || email.startsWith('@')) {
         showAlert('Digite seu email ou nome de usuário.');
+        return;
+      }
+      if (pendingVerifyEmail && email !== pendingVerifyEmail.toLowerCase()) {
+        showAlert('O e-mail digitado não corresponde à conta selecionada (' + pendingVerifyEmail + '). Digite o e-mail correto para verificar.');
         return;
       }
       document.getElementById('pillEmailText').textContent = email;
@@ -592,6 +1003,7 @@
       btn.textContent = 'Entrando...';
       try {
         const cred = await signInWithEmailAndPassword(auth, email, senha);
+        pendingVerifyEmail = null;
         handlePostLogin(cred.user);
       } catch (e) {
         showAlert(traducaoErroFirebase(e.code));
@@ -640,6 +1052,7 @@
       try {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
+        pendingVerifyEmail = null;
         handlePostLogin(result.user);
       } catch (e) {
         showAlert(traducaoErroFirebase(e.code));

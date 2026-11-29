@@ -299,6 +299,46 @@
       word-break: break-all;
       margin-top: 8px;
     }
+    .device-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .device-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .device-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .device-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .device-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--success);
+    }
+    .device-tag.off {
+      background: rgba(255, 82, 82, 0.15);
+      color: var(--danger);
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -437,6 +477,12 @@
         </div>
 
         <button class="btn" onclick="changeAccountPassword()">Atualizar Senha</button>
+
+        <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border);">
+          <h2 style="font-size:16px; margin-bottom:4px;">Dispositivos Conectados</h2>
+          <p class="desc" style="margin-bottom:12px;">Dispositivos onde sua conta foi conectada. Ao desconectar um dispositivo, será preciso verificar o e-mail e fazer login novamente nele.</p>
+          <div id="devicesListContainer"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -466,6 +512,192 @@
 
     let currentFbUser = null;
     let userSession = JSON.parse(localStorage.getItem('pvpend_session') || '{}');
+
+    function getOrCreateDeviceId() {
+      let devId = localStorage.getItem('pvpend_device_id');
+      if (!devId) {
+        const arr = new Uint8Array(12);
+        crypto.getRandomValues(arr);
+        devId = 'dev_' + Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('pvpend_device_id', devId);
+      }
+      return devId;
+    }
+
+    function detectDeviceInfo() {
+      const ua = navigator.userAgent || '';
+      let name = 'Dispositivo Desconhecido';
+      let type = 'desktop';
+
+      if (/Android/i.test(ua)) {
+        type = 'mobile';
+        const match = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
+        if (match && match[1]) {
+          let model = match[1].replace(/\sBuild\/.*$/i, '').trim();
+          if (/^SM-/i.test(model)) {
+            name = 'Samsung Galaxy (' + model + ')';
+          } else if (/samsung/i.test(model)) {
+            name = model;
+          } else if (/moto/i.test(model)) {
+            name = 'Motorola ' + model;
+          } else if (/redmi|poco|mi\s/i.test(model)) {
+            name = 'Xiaomi ' + model;
+          } else {
+            name = model;
+          }
+        } else {
+          name = 'Celular Android';
+        }
+      } else if (/iPhone/i.test(ua)) {
+        type = 'mobile';
+        name = 'Apple iPhone';
+      } else if (/iPad/i.test(ua)) {
+        type = 'tablet';
+        name = 'Apple iPad';
+      } else if (/Windows NT/i.test(ua)) {
+        type = 'desktop';
+        name = 'PC Windows';
+      } else if (/Macintosh|Mac OS X/i.test(ua)) {
+        type = 'desktop';
+        name = 'Mac';
+      } else if (/Linux/i.test(ua)) {
+        type = 'desktop';
+        name = 'PC Linux';
+      }
+
+      let browser = 'Navegador';
+      if (/Edg\//i.test(ua)) browser = 'Edge';
+      else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+      else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+      else if (/Safari\//i.test(ua)) browser = 'Safari';
+      else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+      return {
+        deviceId: getOrCreateDeviceId(),
+        deviceName: name,
+        browser: browser,
+        type: type
+      };
+    }
+
+    function getDevicesStorageKey(uid) {
+      return 'pvpend_account_devices_' + uid;
+    }
+
+    function loadAccountDevices(uid) {
+      try {
+        return JSON.parse(localStorage.getItem(getDevicesStorageKey(uid)) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveAccountDevices(uid, list) {
+      localStorage.setItem(getDevicesStorageKey(uid), JSON.stringify(list));
+    }
+
+    function registerCurrentDevice(uid) {
+      const info = detectDeviceInfo();
+      const list = loadAccountDevices(uid);
+      const idx = list.findIndex(d => d.deviceId === info.deviceId);
+      const now = new Date().toLocaleString('pt-BR');
+      if (idx >= 0) {
+        if (list[idx].connected === false) {
+          return false;
+        }
+        list[idx].deviceName = info.deviceName;
+        list[idx].browser = info.browser;
+        list[idx].lastActive = now;
+        list[idx].connected = true;
+      } else {
+        list.unshift({
+          deviceId: info.deviceId,
+          deviceName: info.deviceName,
+          browser: info.browser,
+          type: info.type,
+          lastActive: now,
+          connected: true
+        });
+      }
+      saveAccountDevices(uid, list);
+      return true;
+    }
+
+    function getDeviceAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem('pvpend_device_accounts') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDeviceAccounts(list) {
+      localStorage.setItem('pvpend_device_accounts', JSON.stringify(list));
+    }
+
+    function setDeviceAccountConnected(uid, connected) {
+      const list = getDeviceAccounts();
+      const idx = list.findIndex(a => a.uid === uid);
+      if (idx >= 0) {
+        list[idx].connected = connected;
+        saveDeviceAccounts(list);
+      }
+    }
+
+    window.renderDevicesList = function() {
+      const container = document.getElementById('devicesListContainer');
+      if (!container || !userSession.uid) return;
+      const devices = loadAccountDevices(userSession.uid);
+      const currentDevId = getOrCreateDeviceId();
+
+      if (!devices.length) {
+        container.innerHTML = '<p style="color:var(--muted); font-size:13px;">Nenhum dispositivo registrado.</p>';
+        return;
+      }
+
+      container.innerHTML = devices.map((dev, index) => {
+        const isCurrent = dev.deviceId === currentDevId;
+        const isConnected = dev.connected !== false;
+        return `
+          <div class="device-item">
+            <div class="device-info">
+              <div class="device-title">
+                <span>${dev.deviceName}</span>
+                ${isCurrent ? '<span class="device-tag">Este dispositivo</span>' : ''}
+                ${!isConnected ? '<span class="device-tag off">Desconectado</span>' : ''}
+              </div>
+              <div class="device-sub">${dev.browser || 'Navegador'} • Último acesso: ${dev.lastActive || 'Agora'}</div>
+            </div>
+            ${isConnected ? `<button class="btn btn-danger" onclick="disconnectDevice(${index})">Desconectar</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.disconnectDevice = async function(index) {
+      if (!userSession.uid) return;
+      const devices = loadAccountDevices(userSession.uid);
+      const target = devices[index];
+      if (!target) return;
+
+      const currentDevId = getOrCreateDeviceId();
+      target.connected = false;
+      saveAccountDevices(userSession.uid, devices);
+
+      if (target.deviceId === currentDevId) {
+        setDeviceAccountConnected(userSession.uid, false);
+        localStorage.removeItem('pvpend_session');
+        localStorage.removeItem('pvpend_active_uid');
+        if (currentFbUser) {
+          await signOut(auth);
+        }
+        window.location.href = 'index.html';
+        return;
+      }
+
+      renderDevicesList();
+      notify('Dispositivo "' + target.deviceName + '" desconectado! Será necessário verificar o e-mail e fazer login novamente nele.');
+    };
 
     function getUserUniqueKey(uid) {
       const storageKey = 'pvpend_user_key_' + uid;
@@ -522,6 +754,7 @@
       } else {
         avatarBox.textContent = nome.charAt(0).toUpperCase();
       }
+      renderDevicesList();
     }
 
     // Gerenciamento de Apps criados pelo usuário (salvos por UID)
@@ -716,6 +949,12 @@
           await updateProfile(currentFbUser, { displayName: novoNome });
           userSession.nome = novoNome;
           localStorage.setItem('pvpend_session', JSON.stringify(userSession));
+          const list = getDeviceAccounts();
+          const idx = list.findIndex(a => a.uid === userSession.uid);
+          if (idx >= 0) {
+            list[idx].nome = novoNome;
+            saveDeviceAccounts(list);
+          }
           renderProfile();
           notify('Nome atualizado com sucesso!');
         } catch (e) {
@@ -751,12 +990,36 @@
       }
     };
 
-    onAuthStateChanged(auth, (fbUser) => {
+    onAuthStateChanged(auth, async (fbUser) => {
       if (!fbUser) {
+        // Verifica se há sessão ativa salva neste dispositivo antes de mandar para o login
+        const savedSession = JSON.parse(localStorage.getItem('pvpend_session') || 'null');
+        const activeUid = localStorage.getItem('pvpend_active_uid');
+        if (savedSession && savedSession.uid && activeUid === savedSession.uid) {
+          const allowed = registerCurrentDevice(savedSession.uid);
+          if (allowed) {
+            userSession = savedSession;
+            renderProfile();
+            renderAppsList();
+            return;
+          }
+        }
         localStorage.removeItem('pvpend_session');
+        localStorage.removeItem('pvpend_active_uid');
         window.location.href = 'index.html';
         return;
       }
+
+      const allowed = registerCurrentDevice(fbUser.uid);
+      if (!allowed) {
+        setDeviceAccountConnected(fbUser.uid, false);
+        localStorage.removeItem('pvpend_session');
+        localStorage.removeItem('pvpend_active_uid');
+        await signOut(auth);
+        window.location.href = 'index.html';
+        return;
+      }
+
       currentFbUser = fbUser;
       userSession = {
         id: 'eqp_' + fbUser.uid.slice(0, 10),
@@ -767,13 +1030,18 @@
         user_key: getUserUniqueKey(fbUser.uid)
       };
       localStorage.setItem('pvpend_session', JSON.stringify(userSession));
+      localStorage.setItem('pvpend_active_uid', fbUser.uid);
       renderProfile();
       renderAppsList();
     });
 
     window.logout = async function() {
+      if (userSession && userSession.uid) {
+        setDeviceAccountConnected(userSession.uid, false);
+      }
       await signOut(auth);
       localStorage.removeItem('pvpend_session');
+      localStorage.removeItem('pvpend_active_uid');
       window.location.href = 'index.html';
     };
   </script>
