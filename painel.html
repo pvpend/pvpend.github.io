@@ -60,6 +60,32 @@
       flex-shrink: 0;
     }
     .brand span { color: var(--primary); }
+    .btn-mail {
+      background: rgba(124, 77, 255, 0.18);
+      color: #c4a7ff;
+      border: 1px solid rgba(124, 77, 255, 0.45);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-mail:hover {
+      background: rgba(124, 77, 255, 0.3);
+      color: #fff;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .btn-logout {
       background: rgba(255, 82, 82, 0.14);
       color: var(--danger);
@@ -349,7 +375,10 @@
         <img src="data:image/png;base64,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" alt="Equipy PvpEnd" />
         <div>Equipy <span>PvpEnd</span> ID</div>
       </div>
-      <button class="btn-logout" onclick="logout()">Sair da conta</button>
+      <div class="topbar-actions">
+        <a class="btn-mail" href="/pvpendmail">PvpEnd mail</a>
+        <button class="btn-logout" onclick="logout()">Sair da conta</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -428,6 +457,15 @@
               <p>Perfil unificado com chave pessoal exclusiva: <code id="inlineUserKey">...</code></p>
             </div>
             <button class="btn btn-outline" onclick="copyUserKey()">Copiar Minha Chave</button>
+          </div>
+
+          <div class="product-item">
+            <div>
+              <span class="badge">E-mail @pvpend.gleeze.com</span>
+              <h3>PvpEnd mail</h3>
+              <p>Gerencie seu endereço <code>@pvpend.gleeze.com</code> conectado ao ImprovMX e encaminhado para <code>pretamel31@gmail.com</code>.</p>
+            </div>
+            <a class="btn" style="text-align:center; text-decoration:none;" href="/pvpendmail">Abrir PvpEnd mail</a>
           </div>
         </div>
       </div>
@@ -775,7 +813,7 @@
     }
 
     function buildReadyScript(appObj) {
-      const loginUrl = new URL('https://pvpend.github.io/');
+      const loginUrl = new URL('https://pvpend.gleeze.com/');
       loginUrl.searchParams.set('api_key', appObj.apiKey);
       loginUrl.searchParams.set('app_name', appObj.name);
       loginUrl.searchParams.set('support', appObj.support);

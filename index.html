@@ -373,7 +373,7 @@
       <div id="stepLoginPass" class="hidden">
         <div class="user-pill" onclick="backToEmail()" title="Trocar conta">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          <span id="pillEmailText">usuario@pvpend.github.io</span>
+          <span id="pillEmailText">usuario@pvpend.gleeze.com</span>
         </div>
         <h1>Inserir senha</h1>
         <p class="subtitle" id="passSubtitle">Digite a senha da sua conta Equipy PvpEnd</p>
@@ -491,7 +491,7 @@
     // Mantém a sessão salva neste dispositivo até o usuário clicar explicitamente em "Sair"
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    const DOMAIN = 'pvpend.github.io';
+    const DOMAIN = 'pvpend.gleeze.com';
 
     // Suporte para redirecionamento OAuth de apps externos usando a API Key gerada no Painel
     const params = new URLSearchParams(window.location.search);
@@ -984,7 +984,7 @@
         case 'auth/popup-closed-by-user':
           return 'O login com o Google foi cancelado.';
         case 'auth/unauthorized-domain':
-          return 'Adicione pvpend.github.io em Authentication > Configurações > Domínios autorizados no Firebase.';
+          return 'Adicione pvpend.gleeze.com em Authentication > Configurações > Domínios autorizados no Firebase.';
         default:
           return 'Erro na autenticação (' + code + ').';
       }
