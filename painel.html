@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel — Equipy PvpEnd ID</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0a10;
+      --surface: #14131c;
+      --surface-2: #1d1b28;
+      --surface-3: #252333;
+      --text: #f4f3f9;
+      --muted: #9b97ad;
+      --border: #2c293b;
+      --primary: #7c4dff;
+      --primary-hover: #651fff;
+      --accent: #00e5ff;
+      --danger: #ff5252;
+      --success: #00e676;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Figtree', system-ui, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .brand span { color: var(--primary); }
+    .btn-logout {
+      background: rgba(255, 82, 82, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(255, 82, 82, 0.3);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Navegação por Abas */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .status-toast {
+      background: rgba(0, 230, 118, 0.12);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--success);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .status-toast.error {
+      background: rgba(255, 82, 82, 0.12);
+      border-color: rgba(255, 82, 82, 0.35);
+      color: var(--danger);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .card p.desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding: 12px;
+      background: var(--surface-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #b388ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--primary);
+    }
+    .field input[readonly] {
+      color: #b388ff;
+      font-family: monospace;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13.5px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: rgba(255, 82, 82, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(255, 82, 82, 0.3);
+      padding: 7px 11px;
+      font-size: 12px;
+    }
+
+    /* Produtos Equipy */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .product-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(124, 77, 255, 0.2);
+      color: #b388ff;
+      width: fit-content;
+    }
+    .product-item h3 {
+      font-size: 16px;
+      color: #fff;
+      margin-top: 6px;
+    }
+    .product-item p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Apps Criados pelo Usuário */
+    .app-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .app-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .app-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .app-info img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-3);
+    }
+    pre.code-box {
+      background: #09080d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: #a5d6ff;
+      font-family: monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <img src="data:image/png;base64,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" alt="Equipy PvpEnd" />
+        <div>Equipy <span>PvpEnd</span> ID</div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sair da conta</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tabApps', this)">Meus Apps & API</button>
+      <button class="tab-btn" onclick="openTab('tabProdutos', this)">Produtos Equipy</button>
+      <button class="tab-btn" onclick="openTab('tabConta', this)">Perfil & Senha</button>
+    </div>
+
+    <div id="toast" class="status-toast"></div>
+
+    <!-- ABA 1: MEUS APPS & GERADOR DE SCRIPT / API -->
+    <div id="tabApps" class="grid">
+      <div class="card">
+        <h2>Criar Novo App / Integração</h2>
+        <p class="desc">Cadastre seu site ou jogo para receber uma <strong>API Key exclusiva</strong> e o <strong>script pronto</strong> do botão "Entrar com Equipy PvpEnd".</p>
+
+        <div class="field">
+          <label>Nome do App *</label>
+          <input type="text" id="appNameInput" placeholder="Ex: EndMath, Meu Servidor, Loja PvpEnd" />
+        </div>
+
+        <div class="field">
+          <label>Email de Suporte *</label>
+          <input type="email" id="appSupportInput" placeholder="Ex: suporte@seusite.com" />
+        </div>
+
+        <div class="field">
+          <label>URL de Retorno após Login (Opcional)</label>
+          <input type="url" id="appRedirectInput" placeholder="Ex: https://seusite.com/painel" />
+        </div>
+
+        <div class="field">
+          <label>Logo do App (Opcional - Escolha imagem ou cole URL)</label>
+          <input type="file" id="appLogoFile" accept="image/*" style="margin-bottom:8px;" />
+          <input type="url" id="appLogoUrl" placeholder="Ou cole o link https://... da logo" />
+        </div>
+
+        <button class="btn" style="width:100%;" onclick="createApp()">Gerar API Key e Script Pronto</button>
+      </div>
+
+      <div class="card">
+        <h2>Meus Apps Criados</h2>
+        <p class="desc">Seus aplicativos vinculados à sua conta. Cada app possui sua própria chave única e código HTML pronto.</p>
+        <div id="appsListContainer"></div>
+      </div>
+    </div>
+
+    <!-- ABA 2: PRODUTOS EQUIPY -->
+    <div id="tabProdutos" class="hidden">
+      <div class="card">
+        <h2>Produtos & Serviços Equipy PvpEnd</h2>
+        <p class="desc">Ecossistema oficial integrado ao seu Equipy PvpEnd ID.</p>
+        <div class="product-grid">
+          <div class="product-item">
+            <div>
+              <span class="badge">Educação & Cálculo</span>
+              <h3>EndMath</h3>
+              <p>Plataforma de resolução matemática inteligente integrada com sua conta Equipy ID.</p>
+            </div>
+            <button class="btn btn-outline" onclick="notify('Seu Equipy ID já está vinculado ao EndMath!')">Ativo na Conta</button>
+          </div>
+
+          <div class="product-item">
+            <div>
+              <span class="badge">Desenvolvedores</span>
+              <h3>Equipy Auth OAuth</h3>
+              <p>Sistema de autenticação com Google, E-mail e Chave Única para seus próprios sites e jogos.</p>
+            </div>
+            <button class="btn" onclick="openTabByName('tabApps')">Criar App</button>
+          </div>
+
+          <div class="product-item">
+            <div>
+              <span class="badge">Identidade Digital</span>
+              <h3>Equipy PvpEnd ID</h3>
+              <p>Perfil unificado com chave pessoal exclusiva: <code id="inlineUserKey">...</code></p>
+            </div>
+            <button class="btn btn-outline" onclick="copyUserKey()">Copiar Minha Chave</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA 3: PERFIL E TROCAR SENHA -->
+    <div id="tabConta" class="grid hidden">
+      <div class="card">
+        <h2>Meu Perfil Equipy</h2>
+        <p class="desc">Gerencie seu nome de exibição e sua chave pessoal única.</p>
+
+        <div class="profile-header">
+          <div class="avatar" id="avatarBox">P</div>
+          <div>
+            <div style="font-weight:700; font-size:16px;" id="displayTopName">Carregando...</div>
+            <div style="font-size:13px; color:var(--muted);" id="displayTopEmail">...</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Alterar Nome de Exibição</label>
+          <input type="text" id="editNameInput" placeholder="Seu nome" />
+        </div>
+        <button class="btn" onclick="saveProfileName()">Salvar Nome</button>
+
+        <div class="field" style="margin-top:18px;">
+          <label>Sua Chave Pessoal Única (Nunca igual a de outro usuário)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="userUniqueKeyInput" readonly />
+            <button class="btn btn-outline" onclick="copyUserKey()">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Segurança & Trocar Senha</h2>
+        <p class="desc">Atualize a senha da sua conta Equipy PvpEnd ID.</p>
+
+        <div class="field">
+          <label>Nova Senha (mínimo 6 caracteres)</label>
+          <input type="password" id="newPasswordInput" placeholder="Digite a nova senha" />
+        </div>
+
+        <div class="field">
+          <label>Confirmar Nova Senha</label>
+          <input type="password" id="confirmPasswordInput" placeholder="Repita a nova senha" />
+        </div>
+
+        <button class="btn" onclick="changeAccountPassword()">Atualizar Senha</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      updateProfile,
+      updatePassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB41B79Gb7kS-pqoFBx9Rg5fvsJ9avjIwg",
+      authDomain: "pvpend-66d40.firebaseapp.com",
+      projectId: "pvpend-66d40",
+      storageBucket: "pvpend-66d40.firebasestorage.app",
+      messagingSenderId: "581072416490",
+      appId: "1:581072416490:web:85918815c4d95f7d30b193"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const DEFAULT_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAANjUlEQVR42u2dW4xd1XnHf9/aa+9zmxnP+ILBOBgrwUCKjTCBBJeSNCm5cEkglFRqXhokWiUqzVNTqTTpE4pUqSIvadrQtE2D1KoJCURJk1InBTuAA8Ei1BSDwVwcY3t8m9uZc9l7r68P+xyPbTAYs/c5M2fWXzr23HRm9t6/9d3Wt9aSOzcdUrwWrYy/BR4ALw+AlwfAywPg5QHwWmwAiFEQfyMWq6w6//S9C/DyAHh5ALw8AF4eAC8PgJcHwMsD4OUB8PIAeHkAvDwAXh4ALw+AlwfAywPg5QHw8gB4DYZsb37NQm47U0CQziWIdC9HUQXVzo94AE59A1UTFFlwGGj373eCKrhUSRMFFyBGCKxgrWBCEFHUdYDwAIAYaDeU1b/luOXOEVRlARoCBYU0FtIY2o2EyYMpEwfg8G9ajL8EE/sd9aNCGhvCyBCWBDELB4ZCLYA6KNWEVesqA+k/XeqYPhTz2q6YZ3/RZPf2mIMvQdoOiCoBNgJ1Oq9BKNwFqOPYaJAF3oGux/0jAiYwLFlZYsnKEhdfPUTcTNm9vcFT/93kuUfaTB4wlCoWG2XuY9EGgWKyG7fQAZCTP8o8xLERHpYDLtw0xIWbhji6r81j983wxA9bTI9bKkMBdOIEnwYOiiSD2pjshYLrWLyxcyKu+9Ol3PEvS3n/LUKr1SZpgQnEAzDIQBiTWTxVxaWwdFWJW7+8nM/dPcTouW1mp9y8gsADUBQLIpggcw/OwcVXD/H5e5bx3g+l1KcSjJHFBYAsWhAyq+BSGFke8bm7V3D1Zw0zU/G8gMBbgF7d6IBOAGi4+c+X8bu3BdSn4r67g54B4Lci62RDgDrhxi8u4wO3CvWJpK8QeAvQB5eAZBB8+i+WcdEHlcaMwwQegMUFARCEAZ/58hjDK2KStvSlTuIB6KM7cCksOSviujuqtFsx0gcCPAB9Dgydg8uvG+GCDwjNumYFJZ8GLhZlzQRihN+7vYYJ42zW1FuAReMIMEZQB+/eWGXdVYZm3fXUCphBGUha0KsX+Ws2mSRcfkMFJempvRyMOkBnUqaIF9Ip56bFNXh0R/zFm6qctRbilvYsI7CDYACa9YTZyay+rq/DTo7DT076mpyEZudzBTFCGAWUagYbGSToFnHmCjp5AuwcRNWANRss4y8qYVnQ1APwpnJpFkk//fNJfvDVBtVhi3N6xhZKTsjVBRsaysPC2Cpl7WURGz9eZWRFVExzS+fPfs8VEU/c3wANe+J/BsICaGJoz5SwcuYAvNEDaaoyNQ77noMdm2O23nuET/xZhfddvyR3S9AFatUFEaVaA9ejxpGBAAABCRSxiuTYemWAAIjKgAQ0JgL+7c5Z1MEVN+YMQQeAkRWGyhLH7GEIwuIbSwenDqD5v7qZgHNZT58tKVGpxIPfaDBztN1p/MjXAlSWWIaXBaRpb/Zw9nWAtxlzhCU4ut+we3u7ExRqrhAbI5Qq0rPeQQ/AmTylVDj4Spq7bdPO+4UVQVV7Ug3w/QBn4swU0qS4IRoEA1gIGigZZfSsoAi0AKXVcIj0ZtB4AN7u4HdCVHOsuTQ6IXjLM1KOm9KzqWEPwOmmmSYzzdNHYq640bJybTnXNLCbTbTq6VybWA9MgO3hPSzuvSVbcJF7l63OzQO020qStLny5oDrvziWPbACLmr6cMrMETC2Ny5gIApB7bZjZiJGHblVAgXACDZ0VEaUd20wXHlTjY2fGDoWCOYJgDqQAA6+GtOaEUpVepIK9gyAIgZM1/yuvbTE739FCSOT1elRTp1E6ZzZ0FM8eQdBaKiNWEZWGMZWBYydE3H8msCiTNqLT7ZIY5PtN+AtwFubfoBz1w1x7rqhwn+fSzXzzQU8/GwVkfLyUwk2tD1bUj4Yk0FaoLk8rjegqP59ddn779nRZO/OzlSw08ECoOggUIIFDHDnGp78zzrtekBtNFtYOlBpoF8Z9Oajf2J/m6c3J5RrpmdTwb4OMC9Gf9b+9dB3ppgaDwhC6elo8W3hfR79xgh7dzZ4/P6YylCAc73dQsS7gD46fiXbaOqBv50iaUQYo+DXBSwOuTTrBv7ZP03w4uNCeUhwfdg/yLuAPihNFGPhyR9P8ODft7Nm1j7tIuYtQB8efmCFnY/OcN9dDaIo6quD9DFAr66/01sYWOH/tkzxnS9NgythbH83krR+TPbI3wdZvv/If0zwo7sbiJYIwv7vG+gBKDjNg+zhN6YTfvS1o/zyPke5WkLs/Ng0ciBKwfMtvXOdlUPZbKWy43+m+cnX6xx4wVIdDnHaffjHtX5rf+7Sgp4Onk/+vbuS2ARgOucJvPTULFvurfPMQw4jEdURwTmHEQUjqDOo6x5EoIhxnW3npWf7BHgX8DYI1uM/1rmDJMTMTU23ZhOe39Zg+0+bPLslJW1aykMWMQ5QNAlpNC2qDltuYEstECVth6SzVZyzhFGKLcd0zyrwAJzmKJQ3yThOtUb4rX5eup8c3wYgnHD8RbOe8PLTTZ57tMXzjyWM7wY0oFyNiIYVJCVth7QaAcNn72fdtTtYvXEny87bT3l0BjGOdr3K5L5l7NvxHl7atp6Du84nMJao2urMDIoH4E1jDNG3jDfkND5+/c9nGKSJI2k7GlPKzNGUI3tj9u1K2b87Zv8LyuE9mp0TULZUahk+zikiSnOmTGXpOFfd/lMuuWErYyv3YmjjEFwnExccay5xXHqtpd4Y48Wtl7PtX29g346LqAwlKK6QMvHCXh7usnLqM1sm+Nm3mpRrNv9GCoW4DUlbaTUSGlOGdt0QtxSXGIwx2EgolQWpZkvFun2JxiiNqYjzf/txPv6lb7NyzfO0CGi6ELTacRtzdkk7ZxHYyhTrP/pfXHDNr9h6zy08/u1PEkYWMWnuscHCtgCdezdxwLHrUaE2agopqR7bMcTYLMgzUKl1/UT38Cg9YUMHEyizkxGXfGozN37lHzB2inpaQYxmkz6vczxzXYyqAQ1XJShP8bE7/pGxdx3kwbtuw0YWJF9LMBAuwIZCaQhKNYrtpFE9dmrIm03cmMDRmC5z4bVb+eRffwMXNGi7MiY4zcRfFBMoTi11Z7nypgdIYsvmr95GqSa5Vg4HYjKo2xNY+Os0No0SUeJmxNial7nur74FQR3nQoxxZ2B5FBNAPY246tYHWP+pn9OcLp0+SPMJgEUzFyBCkjiu+cL3GBn9DXFa6qSAZ37nRAyxplzzhe8yfPZrpO0IRBcWAIvi2RtHPBuxasOzXPThx2hqCRNoPu/rSixd8QobbnqI1mzQiSO8C5hng19IEnjvx35JyU7iXJCb7ROBRA0XfXQb5dEJXGJzeW9vAXJ0ci4NKA1Pc977dpBgTqhNvHMroCRiWX7+HlZc8CpxK0TMAgJAB370Qxobhs8+xOjqcVKCnLeSU5wLiEydFe/eg0vy2V7eW4DcCFBcEjC07CilSjOr8OW+l6AiKCPnHERzml7zAOT6fARbagNJp1iTp93rHluuhJWmrwPMVyuQJgEQdNK0PK96rgiRxnbhATD4dQDJKoBHlxC3IwyukItWhPrBpbx+n2PvAvps/iGwKVMHljM9PobB5f78xSgJZQ7tXk2Q0yaVplc3p+hX/wkQApvSODrKa09fiCXNtZlDVbASMzV+NuPPn48t5XO6SOEAdLtljMl/L//Adv4P50slQBECdm5+P44KIvnV7NUJIY5dWy5j+sBygijJZVaw0NlAESFuKkf2NnFOjpv/lpOiA3mL6OGNe3dcCkEoTB9KESN9DzTUCVG1xe5HL+XV/13PmvVP0HSVM5oIOvGNDUYSGq2l/Pr7H8bmuIm0Le5mQFiGfc8LX/vDyUIhc6lQrgb5bRX/DgJBMQ5t1Hj465/ms3+3E0ML1XdSFRRcCjUb8/C/X8f+Z9ZRXdLGpTK/ATjeN6ZxgTZaO+1g8yTPVGco1Vq8sm0jD9/zGa79k39mNg1RI2cEQZoYanaGXds38cg3b6ZcS3NdRGp70bAtpuCROc9yTOegMpTy2DdvpjY6yaY/+D4NApyzp+gGeqOgz6DOUbN19jx7GT/8y8+j8RBSinMNLi1BAmm4qB5QL1yB4ojKhs1/80fMHB7lg3/8XSI7SUsj1AWIHHcw1NxRRZ3IXglNizAwPPPQR/jJXbfRnjwLW2rn3iYud246qH7xdlEcKIKhMWM574qn+J3bf8CaK39NSJ0EQ4pBj3UFKwaXpY+EHHp1LdvuvZ6n7/8IgQkJwqSQNQJy56ZDfvOOgs2fMdCaLSG2wXlX7GDdh37Fqg27WHLOEcLqLIjDtcrMHB7hwHPnsfsXG3lhy0ZmD62gPNwGXGErhTwAvTIGxoEGtGcjUucoDc1QW36U8vAsYpT2bInZw2PMTgyDi4gqMUEYd6L94iy0XxrWw+wAHFGt0Uldy0y/tpop13EBohibUq6liMzinODS4gu1HoBeB4eue7ilw0ZurrlTs69n3+9dTOYB6CcMSs93BTtZfjZwkcsD4AHw8gB4eQC8PABeHgAvD4CXB8DLA+DlAfDyAJyJ/OTy4gbAWOfvaiHShQGAeKdSyMNXcQsDgKTtCchfgmiwQCyA7y/1WYCXB8DLA+DlAfDyAHjNb+XfFdzNV7XYBQ2LqwrgOslg/uP1/wET4h0N34lSLAAAAABJRU5ErkJggg==";
+
+    let currentFbUser = null;
+    let userSession = JSON.parse(localStorage.getItem('pvpend_session') || '{}');
+
+    function getUserUniqueKey(uid) {
+      const storageKey = 'pvpend_user_key_' + uid;
+      let existing = localStorage.getItem(storageKey);
+      if (!existing) {
+        const uidPart = uid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+        const arr = new Uint8Array(10);
+        crypto.getRandomValues(arr);
+        const randHex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        existing = 'pvpend_usr_' + uidPart + '_' + randHex;
+        localStorage.setItem(storageKey, existing);
+      }
+      return existing;
+    }
+
+    window.notify = function(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = isError ? 'status-toast error' : 'status-toast';
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 4000);
+    };
+
+    window.openTab = function(tabId, btnEl) {
+      document.getElementById('tabApps').classList.add('hidden');
+      document.getElementById('tabProdutos').classList.add('hidden');
+      document.getElementById('tabConta').classList.add('hidden');
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    };
+
+    window.openTabByName = function(tabId) {
+      const idx = tabId === 'tabApps' ? 0 : (tabId === 'tabProdutos' ? 1 : 2);
+      const btns = document.querySelectorAll('.tab-btn');
+      openTab(tabId, btns[idx]);
+    };
+
+    function renderProfile() {
+      const nome = userSession.nome || 'Usuário Equipy';
+      const email = userSession.email || '';
+      const uKey = userSession.user_key || '';
+
+      document.getElementById('displayTopName').textContent = nome;
+      document.getElementById('displayTopEmail').textContent = email;
+      document.getElementById('editNameInput').value = nome;
+      document.getElementById('userUniqueKeyInput').value = uKey;
+      document.getElementById('inlineUserKey').textContent = uKey;
+
+      const avatarBox = document.getElementById('avatarBox');
+      if (userSession.foto) {
+        avatarBox.innerHTML = `<img src="${userSession.foto}" alt="Foto" />`;
+      } else {
+        avatarBox.textContent = nome.charAt(0).toUpperCase();
+      }
+    }
+
+    // Gerenciamento de Apps criados pelo usuário (salvos por UID)
+    function getAppsStorageKey() {
+      return 'pvpend_created_apps_' + (userSession.uid || 'default');
+    }
+
+    function loadUserApps() {
+      try {
+        return JSON.parse(localStorage.getItem(getAppsStorageKey()) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUserApps(list) {
+      localStorage.setItem(getAppsStorageKey(), JSON.stringify(list));
+    }
+
+    function buildReadyScript(appObj) {
+      const loginUrl = new URL('https://pvpend.github.io/');
+      loginUrl.searchParams.set('api_key', appObj.apiKey);
+      loginUrl.searchParams.set('app_name', appObj.name);
+      loginUrl.searchParams.set('support', appObj.support);
+      if (appObj.logo && !appObj.logo.startsWith('data:')) {
+        loginUrl.searchParams.set('app_logo', appObj.logo);
+      }
+      if (appObj.redirect) {
+        loginUrl.searchParams.set('redirect', appObj.redirect);
+      }
+
+      return `<!-- Botão e Script de Login Equipy PvpEnd ID (${appObj.name}) -->
+<button id="btnEquipyLogin" style="background:#6320ee;color:#fff;border:none;padding:12px 18px;border-radius:8px;font-weight:600;cursor:pointer;">
+  Entrar com Equipy PvpEnd
+</button>
+<script>
+  const EQUIPY_CONFIG = {
+    apiKey: "${appObj.apiKey}",
+    appName: "${appObj.name}",
+    supportEmail: "${appObj.support}",
+    loginUrl: "${loginUrl.toString()}"
+  };
+
+  document.getElementById("btnEquipyLogin").onclick = () => {
+    window.location.href = EQUIPY_CONFIG.loginUrl;
+  };
+
+  // Captura os dados do usuário quando ele voltar do login
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("pvpend_key")) {
+    const usuarioLogado = {
+      id: urlParams.get("pvpend_uid"),
+      nome: urlParams.get("pvpend_nome"),
+      email: urlParams.get("pvpend_email"),
+      chaveUnica: urlParams.get("pvpend_key")
+    };
+    localStorage.setItem("usuario_equipy", JSON.stringify(usuarioLogado));
+    console.log("Usuário conectado via Equipy PvpEnd:", usuarioLogado);
+  }
+<\/script>`;
+    }
+
+    window.renderAppsList = function() {
+      const container = document.getElementById('appsListContainer');
+      const apps = loadUserApps();
+      if (!apps.length) {
+        container.innerHTML = '<p style="color:var(--muted); font-size:13.5px;">Nenhum app criado ainda. Preencha o formulário ao lado para gerar sua primeira API Key e script!</p>';
+        return;
+      }
+
+      container.innerHTML = apps.map((item, index) => {
+        const scriptCode = buildReadyScript(item).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+          <div class="app-card">
+            <div class="app-top">
+              <div class="app-info">
+                <img src="${item.logo || DEFAULT_LOGO}" alt="Logo" />
+                <div>
+                  <div style="font-weight:700; font-size:15px; color:#fff;">${item.name}</div>
+                  <div style="font-size:12px; color:var(--muted);">Suporte: ${item.support}</div>
+                </div>
+              </div>
+              <button class="btn btn-danger" onclick="deleteApp(${index})">Excluir</button>
+            </div>
+
+            <div class="field" style="margin-bottom:10px;">
+              <label>API Key Exclusiva deste App</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" value="${item.apiKey}" readonly />
+                <button class="btn btn-outline" onclick="copyText('${item.apiKey}', 'API Key copiada!')">Copiar</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label style="margin:0;">Script HTML/JS Pronto para Colar no seu Site</label>
+                <button class="btn" style="padding:6px 12px; font-size:12px;" onclick="copyAppScript(${index})">Copiar Script</button>
+              </div>
+              <pre class="code-box">${scriptCode}</pre>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.createApp = function() {
+      const name = document.getElementById('appNameInput').value.trim();
+      const support = document.getElementById('appSupportInput').value.trim();
+      const redirect = document.getElementById('appRedirectInput').value.trim();
+      const logoUrl = document.getElementById('appLogoUrl').value.trim();
+      const fileInput = document.getElementById('appLogoFile');
+
+      if (!name) {
+        notify('Escreva o nome do seu app!', true);
+        return;
+      }
+      if (!support || !support.includes('@')) {
+        notify('Digite um e-mail de suporte válido!', true);
+        return;
+      }
+
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      const uniqueAppApiKey = 'pvpend_app_' + hex;
+
+      const finishSave = (finalLogo) => {
+        const apps = loadUserApps();
+        apps.unshift({
+          name,
+          support,
+          redirect,
+          logo: finalLogo || DEFAULT_LOGO,
+          apiKey: uniqueAppApiKey,
+          createdAt: new Date().toISOString()
+        });
+        saveUserApps(apps);
+        document.getElementById('appNameInput').value = '';
+        document.getElementById('appSupportInput').value = '';
+        document.getElementById('appRedirectInput').value = '';
+        document.getElementById('appLogoUrl').value = '';
+        fileInput.value = '';
+        renderAppsList();
+        notify('App "' + name + '" criado com API Key exclusiva e script pronto!');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => finishSave(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finishSave(logoUrl);
+      }
+    };
+
+    window.deleteApp = function(index) {
+      const apps = loadUserApps();
+      apps.splice(index, 1);
+      saveUserApps(apps);
+      renderAppsList();
+      notify('App removido.');
+    };
+
+    window.copyAppScript = function(index) {
+      const apps = loadUserApps();
+      if (!apps[index]) return;
+      const code = buildReadyScript(apps[index]);
+      navigator.clipboard.writeText(code);
+      notify('Script completo copiado! Agora é só colar no HTML do seu site.');
+    };
+
+    window.copyText = function(text, msg) {
+      navigator.clipboard.writeText(text);
+      notify(msg || 'Copiado!');
+    };
+
+    window.copyUserKey = function() {
+      if (userSession.user_key) {
+        navigator.clipboard.writeText(userSession.user_key);
+        notify('Sua chave pessoal única foi copiada!');
+      }
+    };
+
+    window.saveProfileName = async function() {
+      const novoNome = document.getElementById('editNameInput').value.trim();
+      if (!novoNome) {
+        notify('Digite um nome válido.', true);
+        return;
+      }
+      if (currentFbUser) {
+        try {
+          await updateProfile(currentFbUser, { displayName: novoNome });
+          userSession.nome = novoNome;
+          localStorage.setItem('pvpend_session', JSON.stringify(userSession));
+          renderProfile();
+          notify('Nome atualizado com sucesso!');
+        } catch (e) {
+          notify('Erro ao atualizar nome: ' + e.message, true);
+        }
+      }
+    };
+
+    window.changeAccountPassword = async function() {
+      const p1 = document.getElementById('newPasswordInput').value;
+      const p2 = document.getElementById('confirmPasswordInput').value;
+      if (p1.length < 6) {
+        notify('A nova senha precisa ter pelo menos 6 caracteres.', true);
+        return;
+      }
+      if (p1 !== p2) {
+        notify('As duas senhas não coincidem.', true);
+        return;
+      }
+      if (!currentFbUser) return;
+
+      try {
+        await updatePassword(currentFbUser, p1);
+        document.getElementById('newPasswordInput').value = '';
+        document.getElementById('confirmPasswordInput').value = '';
+        notify('Senha alterada com sucesso!');
+      } catch (e) {
+        if (e.code === 'auth/requires-recent-login') {
+          notify('Por segurança, saia da conta e entre novamente antes de trocar a senha.', true);
+        } else {
+          notify('Erro ao trocar senha: ' + e.message, true);
+        }
+      }
+    };
+
+    onAuthStateChanged(auth, (fbUser) => {
+      if (!fbUser) {
+        localStorage.removeItem('pvpend_session');
+        window.location.href = 'index.html';
+        return;
+      }
+      currentFbUser = fbUser;
+      userSession = {
+        id: 'eqp_' + fbUser.uid.slice(0, 10),
+        uid: fbUser.uid,
+        nome: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Usuário Equipy'),
+        email: fbUser.email || '',
+        foto: fbUser.photoURL || '',
+        user_key: getUserUniqueKey(fbUser.uid)
+      };
+      localStorage.setItem('pvpend_session', JSON.stringify(userSession));
+      renderProfile();
+      renderAppsList();
+    });
+
+    window.logout = async function() {
+      await signOut(auth);
+      localStorage.removeItem('pvpend_session');
+      window.location.href = 'index.html';
+    };
+  </script>
+</body>
+</html>
