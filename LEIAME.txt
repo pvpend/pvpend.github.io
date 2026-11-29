@@ -1,0 +1,13 @@
+EQUIPY PVPEND ID - v4 (GitHub Pages: pvpend.github.io + Firebase)
+==================================================================
+
+ARQUIVOS INCLUÍDOS (sem PHP/JSON):
+- index.html  -> Tela de login/cadastro com Firebase (Email/Senha, Google e Link sem senha)
+- painel.html -> Painel da conta Equipy PvpEnd ID
+- PvpEnd.svg  -> Logo oficial
+
+COMO COLOCAR NO GITHUB PAGES (pvpend.github.io):
+1. Crie um repositório no GitHub com o nome exato: pvpend.github.io (público).
+2. Envie os 3 arquivos (index.html, painel.html, PvpEnd.svg) para a raiz do repositório.
+3. No repositório, vá em Settings > Pages > Build and deployment > Source: "Deploy from a branch", selecione "main" e "/ (root)", e salve.
+4. No Firebase Console (Authentication > Configurações > Domínios autorizados), clique em "Adicionar domínio" e coloque: pvpend.github.io
