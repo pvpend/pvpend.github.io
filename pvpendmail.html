@@ -323,25 +323,6 @@
       object-fit: cover;
       margin: 0;
     }
-    .field { margin-top: 12px; }
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-    .field input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 9px 11px;
-      border-radius: 9px;
-      font-size: 13px;
-      outline: none;
-    }
-    .field input:focus { border-color: var(--primary); }
     .lightbox {
       position: fixed;
       inset: 0;
@@ -380,17 +361,13 @@
     <div class="panel">
       <div class="google-box">
         <div class="google-meta">
-          <div class="google-title">Conta Google / Gmail</div>
+          <div class="google-title">Firebase + Gmail</div>
           <div class="google-sub" id="googleStatus">Status: <strong>Não conectado</strong></div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-google" onclick="loginWithGoogle()">Fazer login com Google</button>
+          <button class="btn btn-google" onclick="loginWithGoogle()">Entrar com Google</button>
           <button class="btn btn-outline btn-sm" onclick="logoutGoogle()">Sair</button>
         </div>
-      </div>
-      <div class="field">
-        <label>Google Client ID (OAuth 2.0 para pedir permissão do Gmail no navegador)</label>
-        <input type="text" id="googleClientId" placeholder="cole-seu-client-id.apps.googleusercontent.com" oninput="saveClientId()" />
       </div>
     </div>
 
@@ -426,11 +403,27 @@
     <img id="lightboxImg" src="" alt="Imagem" />
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    const CLIENT_ID_KEY = "pvpend_google_client_id_v7_2";
-    const AUTH_KEY = "pvpend_google_auth_v7_2";
-    const CLEAN_KEY = "pvpend_gmail_clean_v7_2";
-    const BLOCKED_KEY = "pvpend_gmail_blocked_v7_2";
+    const firebaseConfig = {
+      apiKey: "AIzaSyB41B79Gb7kS-pqoFBx9Rg5fvsJ9avjIwg",
+      authDomain: "pvpend-66d40.firebaseapp.com",
+      projectId: "pvpend-66d40",
+      storageBucket: "pvpend-66d40.firebasestorage.app",
+      messagingSenderId: "581072416490",
+      appId: "1:581072416490:web:85918815c4d95f7d30b193"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+
+    const TOKEN_KEY = "pvpend_fb_gmail_token_v7_3";
+    const EMAIL_KEY = "pvpend_fb_gmail_email_v7_3";
+    const CLEAN_KEY = "pvpend_gmail_clean_v7_3";
+    const BLOCKED_KEY = "pvpend_gmail_blocked_v7_3";
     const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 
     let activeTab = "clean";
@@ -460,26 +453,79 @@
       localStorage.setItem(key, JSON.stringify(v));
     }
 
-    function loadAuth() {
-      try {
-        return JSON.parse(localStorage.getItem(AUTH_KEY)) || { token: "", email: "", expiresAt: 0 };
-      } catch {
-        return { token: "", email: "", expiresAt: 0 };
+    function getGmailToken() {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setGmailToken(tok, email) {
+      if (tok) localStorage.setItem(TOKEN_KEY, tok);
+      else localStorage.removeItem(TOKEN_KEY);
+      if (email) localStorage.setItem(EMAIL_KEY, email);
+      else if (!tok) localStorage.removeItem(EMAIL_KEY);
+    }
+
+    function updateGoogleUI(user) {
+      const el = document.getElementById("googleStatus");
+      const email = (user && user.email) || localStorage.getItem(EMAIL_KEY) || "";
+      const tok = getGmailToken();
+      if (user || tok) {
+        el.innerHTML = `Status: <strong>Conectado (${email || "Google"})</strong>`;
+      } else {
+        el.innerHTML = `Status: <strong>Não conectado</strong>`;
       }
     }
 
-    function saveAuth(auth) {
-      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
+    function buildGoogleProvider() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.addScope(GMAIL_SCOPE);
+      provider.setCustomParameters({ prompt: "consent" });
+      return provider;
     }
 
-    function saveClientId() {
-      const val = document.getElementById("googleClientId").value.trim();
-      localStorage.setItem(CLIENT_ID_KEY, val);
+    async function loginWithGoogle() {
+      const provider = buildGoogleProvider();
+      try {
+        const res = await auth.signInWithPopup(provider);
+        const token = (res.credential && res.credential.accessToken) || "";
+        const email = (res.user && res.user.email) || "";
+        setGmailToken(token, email);
+        updateGoogleUI(res.user);
+        if (token) {
+          await fetchGmailMessages();
+        } else {
+          showAlert("Login feito, mas não veio token do Gmail. Tente novamente.", true);
+        }
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          await auth.signInWithRedirect(provider);
+          return;
+        }
+        showAlert("Erro no login Google/Firebase: " + (err && err.message ? err.message : err), true);
+      }
     }
 
-    function getClientId() {
-      return (document.getElementById("googleClientId").value || localStorage.getItem(CLIENT_ID_KEY) || "").trim();
+    async function logoutGoogle() {
+      setGmailToken("", "");
+      try {
+        await auth.signOut();
+      } catch {}
+      updateGoogleUI(null);
+      showAlert("Desconectado.");
     }
+
+    auth.getRedirectResult().then((res) => {
+      if (res && res.user) {
+        const token = (res.credential && res.credential.accessToken) || "";
+        const email = res.user.email || "";
+        setGmailToken(token, email);
+        updateGoogleUI(res.user);
+        if (token) fetchGmailMessages();
+      }
+    }).catch(() => {});
+
+    auth.onAuthStateChanged((user) => {
+      updateGoogleUI(user);
+    });
 
     function openLightbox(src) {
       if (!src) return;
@@ -492,60 +538,7 @@
       document.getElementById("lightboxImg").src = "";
     }
 
-    function updateGoogleUI() {
-      const auth = loadAuth();
-      const el = document.getElementById("googleStatus");
-      if (auth.token && Date.now() < (auth.expiresAt || 0)) {
-        el.innerHTML = `Status: <strong>Conectado (${auth.email || "Gmail autorizado"})</strong>`;
-      } else {
-        el.innerHTML = `Status: <strong>Não conectado</strong>`;
-      }
-    }
-
-    function parseOAuthFragment() {
-      const hash = window.location.hash || "";
-      if (!hash.includes("access_token=")) return;
-      const params = new URLSearchParams(hash.replace(/^#/, ""));
-      const token = params.get("access_token") || "";
-      const expiresIn = Number(params.get("expires_in") || "3600");
-      if (token) {
-        saveAuth({
-          token,
-          email: "",
-          expiresAt: Date.now() + expiresIn * 1000
-        });
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-        updateGoogleUI();
-        fetchGmailMessages();
-      }
-    }
-
-    function loginWithGoogle() {
-      const clientId = getClientId();
-      if (!clientId) {
-        showAlert("Cole seu Google Client ID acima para pedir a permissão do Gmail.", true);
-        return;
-      }
-      const redirectUri = window.location.origin + window.location.pathname;
-      const state = Math.random().toString(36).slice(2, 12);
-      const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-      authUrl.searchParams.set("client_id", clientId);
-      authUrl.searchParams.set("redirect_uri", redirectUri);
-      authUrl.searchParams.set("response_type", "token");
-      authUrl.searchParams.set("scope", GMAIL_SCOPE + " openid email profile");
-      authUrl.searchParams.set("include_granted_scopes", "true");
-      authUrl.searchParams.set("prompt", "consent");
-      authUrl.searchParams.set("state", state);
-      window.location.href = authUrl.toString();
-    }
-
-    function logoutGoogle() {
-      saveAuth({ token: "", email: "", expiresAt: 0 });
-      updateGoogleUI();
-      showAlert("Sessão Google encerrada.");
-    }
-
-    // Filtro automático contra:
+    // Filtro automático:
     // 1) golpes e fraudes
     // 2) vírus e arquivos perigosos
     // 3) pornografia / conteúdo adulto explícito
@@ -647,37 +640,24 @@
     }
 
     async function fetchGmailMessages() {
-      const auth = loadAuth();
-      if (!auth.token || Date.now() >= (auth.expiresAt || 0)) {
-        showAlert("Clique em 'Fazer login com Google' para autorizar o Gmail.", true);
+      const token = getGmailToken();
+      if (!token) {
+        showAlert("Clique em 'Entrar com Google' para pedir a permissão do Gmail.", true);
         return;
       }
 
       try {
-        if (!auth.email) {
-          const profileRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", {
-            headers: { Authorization: "Bearer " + auth.token }
-          });
-          if (profileRes.ok) {
-            const profile = await profileRes.json();
-            if (profile.emailAddress) {
-              saveAuth({ ...auth, email: profile.emailAddress });
-              updateGoogleUI();
-            }
-          }
-        }
-
         const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=15", {
-          headers: { Authorization: "Bearer " + auth.token }
+          headers: { Authorization: "Bearer " + token }
         });
-        if (!listRes.ok) throw new Error("Falha ao listar mensagens do Gmail (" + listRes.status + ")");
+        if (!listRes.ok) throw new Error("HTTP " + listRes.status);
         const listData = await listRes.json();
         const refs = Array.isArray(listData.messages) ? listData.messages : [];
 
         const fetched = [];
         for (const ref of refs) {
           const msgRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=full`, {
-            headers: { Authorization: "Bearer " + auth.token }
+            headers: { Authorization: "Bearer " + token }
           });
           if (!msgRes.ok) continue;
           const full = await msgRes.json();
@@ -690,7 +670,7 @@
           fetched.push({
             id: full.id,
             from: getH("From") || "remetente@gmail.com",
-            to: getH("To") || loadAuth().email || "usuario@gmail.com",
+            to: getH("To") || localStorage.getItem(EMAIL_KEY) || "usuario@gmail.com",
             subject: getH("Subject") || "(Sem assunto)",
             body: body || full.snippet || "",
             images,
@@ -831,9 +811,7 @@
       showAlert("Mensagem apagada.");
     }
 
-    document.getElementById("googleClientId").value = localStorage.getItem(CLIENT_ID_KEY) || "";
-    updateGoogleUI();
-    parseOAuthFragment();
+    updateGoogleUI(auth.currentUser);
     renderList();
   </script>
 </body>
