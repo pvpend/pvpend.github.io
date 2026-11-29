@@ -22,7 +22,6 @@
       --accent: #00e5ff;
       --danger: #ff5252;
       --success: #00e676;
-      --warn: #ffab40;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Figtree', system-ui, sans-serif; }
     body {
@@ -84,6 +83,12 @@
       transition: background 0.15s;
     }
     .btn:hover { background: var(--primary-hover); }
+    .btn-google {
+      background: #ffffff;
+      color: #14131c;
+      border: 1px solid #dcd9e8;
+    }
+    .btn-google:hover { background: #ece9f5; }
     .btn-outline {
       background: var(--surface-2);
       color: var(--text);
@@ -129,6 +134,31 @@
       padding: 16px;
       margin-bottom: 16px;
     }
+    .google-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .google-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .google-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .google-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .google-sub strong { color: var(--success); }
     .bar {
       display: flex;
       align-items: center;
@@ -200,7 +230,7 @@
     .msg-row:hover { background: var(--surface-3); }
     .msg-row.blocked {
       border-left-color: var(--danger);
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .msg-top {
       display: flex;
@@ -293,23 +323,7 @@
       object-fit: cover;
       margin: 0;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
-    .sub-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .sub-box h3 {
-      font-size: 14px;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-    .field { margin-bottom: 10px; }
+    .field { margin-top: 12px; }
     .field label {
       display: block;
       font-size: 11.5px;
@@ -317,7 +331,7 @@
       margin-bottom: 5px;
       font-weight: 600;
     }
-    .field input, .field textarea, .field select {
+    .field input {
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -327,25 +341,7 @@
       font-size: 13px;
       outline: none;
     }
-    .field input:focus, .field textarea:focus, .field select:focus {
-      border-color: var(--primary);
-    }
-    .field textarea {
-      min-height: 78px;
-      resize: vertical;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .status-line {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .status-line strong { color: var(--success); }
+    .field input:focus { border-color: var(--primary); }
     .lightbox {
       position: fixed;
       inset: 0;
@@ -373,7 +369,7 @@
         <div>PvpEnd <span>mail</span></div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-sm" onclick="syncGmailNow()">Buscar Gmail</button>
+        <button class="btn btn-sm" onclick="fetchGmailMessages()">Atualizar Gmail</button>
         <a class="btn btn-outline btn-sm" href="../painel.html">Painel</a>
         <a class="btn btn-outline btn-sm" href="../index.html">Login</a>
       </div>
@@ -381,7 +377,23 @@
 
     <div id="alertBox" class="alert"></div>
 
-    <!-- Caixa de E-mails Limpos vs Deletados/Bloqueados pelo Filtro -->
+    <div class="panel">
+      <div class="google-box">
+        <div class="google-meta">
+          <div class="google-title">Conta Google / Gmail</div>
+          <div class="google-sub" id="googleStatus">Status: <strong>Não conectado</strong></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-google" onclick="loginWithGoogle()">Fazer login com Google</button>
+          <button class="btn btn-outline btn-sm" onclick="logoutGoogle()">Sair</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Google Client ID (OAuth 2.0 para pedir permissão do Gmail no navegador)</label>
+        <input type="text" id="googleClientId" placeholder="cole-seu-client-id.apps.googleusercontent.com" oninput="saveClientId()" />
+      </div>
+    </div>
+
     <div class="panel">
       <div class="bar">
         <div class="tabs">
@@ -408,52 +420,6 @@
         <button class="btn btn-danger" onclick="deleteCurrent()">Apagar</button>
       </div>
     </div>
-
-    <!-- Conectar Gmail + Testar Entrada com Filtro Automático -->
-    <div class="panel">
-      <div class="grid-2">
-        <div class="sub-box">
-          <h3>Conectar Gmail</h3>
-          <div class="status-line" id="gmailStatus">Conta conectada: <strong>Nenhuma</strong></div>
-          <div class="field">
-            <label>Seu endereço @gmail.com</label>
-            <input type="email" id="gmailAddress" placeholder="seuemail@gmail.com" />
-          </div>
-          <div class="field">
-            <label>URL JSON / Feed / Webhook do Gmail (opcional)</label>
-            <input type="url" id="gmailFeedUrl" placeholder="https://.../gmail-messages.json" />
-          </div>
-          <div class="row">
-            <button class="btn btn-sm" onclick="connectGmail()">Conectar e Buscar</button>
-            <button class="btn btn-outline btn-sm" onclick="disconnectGmail()">Desconectar</button>
-          </div>
-        </div>
-
-        <div class="sub-box">
-          <h3>Simular / Receber E-mail do Gmail (Com Filtro Anti-Ameaça)</h3>
-          <div class="field">
-            <label>Remetente</label>
-            <input type="text" id="inFrom" placeholder="contato@site.com" />
-          </div>
-          <div class="field">
-            <label>Assunto</label>
-            <input type="text" id="inSubject" placeholder="Assunto do e-mail" />
-          </div>
-          <div class="field">
-            <label>Imagem (URL ou arquivo)</label>
-            <div class="row">
-              <input type="text" id="inImgUrl" placeholder="https://.../imagem.png" style="flex:1;" />
-              <input type="file" id="inImgFile" accept="image/*" style="width:auto; max-width:190px;" onchange="handleImgFile(this)" />
-            </div>
-          </div>
-          <div class="field">
-            <label>Anexo / Conteúdo / Links</label>
-            <textarea id="inBody" placeholder="Escreva o texto, link ou nome de arquivo..."></textarea>
-          </div>
-          <button class="btn btn-sm" onclick="ingestGmailMessage()">Receber e Filtrar</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div id="lightbox" class="lightbox" onclick="closeLightbox()">
@@ -461,13 +427,14 @@
   </div>
 
   <script>
-    const GMAIL_CFG_KEY = "pvpend_gmail_cfg_v7_1";
-    const CLEAN_KEY = "pvpend_gmail_clean_v7_1";
-    const BLOCKED_KEY = "pvpend_gmail_blocked_v7_1";
+    const CLIENT_ID_KEY = "pvpend_google_client_id_v7_2";
+    const AUTH_KEY = "pvpend_google_auth_v7_2";
+    const CLEAN_KEY = "pvpend_gmail_clean_v7_2";
+    const BLOCKED_KEY = "pvpend_gmail_blocked_v7_2";
+    const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 
     let activeTab = "clean";
     let selectedId = null;
-    let uploadedImg = "";
 
     function showAlert(msg, isErr = false) {
       const el = document.getElementById("alertBox");
@@ -477,7 +444,7 @@
       window._alertTimer = setTimeout(() => {
         el.className = "alert";
         el.textContent = "";
-      }, 4200);
+      }, 4500);
     }
 
     function loadArr(key) {
@@ -493,27 +460,25 @@
       localStorage.setItem(key, JSON.stringify(v));
     }
 
-    function loadGmailCfg() {
+    function loadAuth() {
       try {
-        return JSON.parse(localStorage.getItem(GMAIL_CFG_KEY)) || { email: "", feedUrl: "" };
+        return JSON.parse(localStorage.getItem(AUTH_KEY)) || { token: "", email: "", expiresAt: 0 };
       } catch {
-        return { email: "", feedUrl: "" };
+        return { token: "", email: "", expiresAt: 0 };
       }
     }
 
-    function saveGmailCfg(cfg) {
-      localStorage.setItem(GMAIL_CFG_KEY, JSON.stringify(cfg));
+    function saveAuth(auth) {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
     }
 
-    function handleImgFile(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedImg = String(reader.result || "");
-        document.getElementById("inImgUrl").value = file.name;
-      };
-      reader.readAsDataURL(file);
+    function saveClientId() {
+      const val = document.getElementById("googleClientId").value.trim();
+      localStorage.setItem(CLIENT_ID_KEY, val);
+    }
+
+    function getClientId() {
+      return (document.getElementById("googleClientId").value || localStorage.getItem(CLIENT_ID_KEY) || "").trim();
     }
 
     function openLightbox(src) {
@@ -527,17 +492,73 @@
       document.getElementById("lightboxImg").src = "";
     }
 
+    function updateGoogleUI() {
+      const auth = loadAuth();
+      const el = document.getElementById("googleStatus");
+      if (auth.token && Date.now() < (auth.expiresAt || 0)) {
+        el.innerHTML = `Status: <strong>Conectado (${auth.email || "Gmail autorizado"})</strong>`;
+      } else {
+        el.innerHTML = `Status: <strong>Não conectado</strong>`;
+      }
+    }
+
+    function parseOAuthFragment() {
+      const hash = window.location.hash || "";
+      if (!hash.includes("access_token=")) return;
+      const params = new URLSearchParams(hash.replace(/^#/, ""));
+      const token = params.get("access_token") || "";
+      const expiresIn = Number(params.get("expires_in") || "3600");
+      if (token) {
+        saveAuth({
+          token,
+          email: "",
+          expiresAt: Date.now() + expiresIn * 1000
+        });
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        updateGoogleUI();
+        fetchGmailMessages();
+      }
+    }
+
+    function loginWithGoogle() {
+      const clientId = getClientId();
+      if (!clientId) {
+        showAlert("Cole seu Google Client ID acima para pedir a permissão do Gmail.", true);
+        return;
+      }
+      const redirectUri = window.location.origin + window.location.pathname;
+      const state = Math.random().toString(36).slice(2, 12);
+      const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+      authUrl.searchParams.set("client_id", clientId);
+      authUrl.searchParams.set("redirect_uri", redirectUri);
+      authUrl.searchParams.set("response_type", "token");
+      authUrl.searchParams.set("scope", GMAIL_SCOPE + " openid email profile");
+      authUrl.searchParams.set("include_granted_scopes", "true");
+      authUrl.searchParams.set("prompt", "consent");
+      authUrl.searchParams.set("state", state);
+      window.location.href = authUrl.toString();
+    }
+
+    function logoutGoogle() {
+      saveAuth({ token: "", email: "", expiresAt: 0 });
+      updateGoogleUI();
+      showAlert("Sessão Google encerrada.");
+    }
+
+    // Filtro automático contra:
+    // 1) golpes e fraudes
+    // 2) vírus e arquivos perigosos
+    // 3) pornografia / conteúdo adulto explícito
+    // 4) sites falsos / phishing / encurtadores suspeitos
     function inspectThreat(msg) {
       const text = `${msg.from || ""} ${msg.subject || ""} ${msg.body || ""} ${(msg.images || []).join(" ")}`.toLowerCase();
       const reasons = [];
 
-      // 1. Golpes e fraudes
       const scamRegex = /(golpe|fraude|piramide|pirâmide|ganhe dinheiro|dinheiro rapido|dinheiro rápido|pix premiado|resgate seu premio|resgate seu prêmio|conta bloqueada|atualize sua senha|verifique sua conta|token de seguranca|token de segurança|clonar|chave pix|boleto vencido|heranca|herança|loteria|sorteio)/i;
       if (scamRegex.test(text)) {
         reasons.push("Golpe / Fraude");
       }
 
-      // 2. Vírus e arquivos perigosos
       const virusWordRegex = /(virus|vírus|trojan|malware|ransomware|keylogger|exploit|payload)/i;
       const virusExtRegex = /\.(exe|bat|cmd|com|scr|pif|vbs|vbe|js|jse|wsf|wsh|msi|msp|apk|jar|hta|ps1|reg|iso|img|dmg)(?:[\s"')\]>]|$)/i;
       const virusMimeRegex = /application\/(x-msdownload|x-msdos-program|vnd\.android\.package-archive|x-sh)/i;
@@ -545,13 +566,11 @@
         reasons.push("Vírus / Arquivo perigoso");
       }
 
-      // 3. Pornografia / conteúdo adulto explícito
       const adultRegex = /(porn|porno|pornô|pornografia|xxx|nsfw|hentai|camgirl|onlyfans|sexo explicito|sexo explícito|nudez|acompanhante sexual|erotico|erótico)/i;
       if (adultRegex.test(text)) {
         reasons.push("Pornografia / Conteúdo adulto");
       }
 
-      // 4. Sites falsos / phishing de login / encurtadores suspeitos
       const fakeSiteTextRegex = /(site falso|pagina falsa|página falsa|login falso|clone|segunda via falsa|suporte falso|central de atendimento)/i;
       const fakeUrlRegex = /https?:\/\/[^\s]*(login-|seguranca-|atualizacao-|banco-|caixa-|bradesco-|itau-|nubank-|gov-br|correios-|netflix-|paypal-|apple-|microsoft-)/i;
       const shortenerRegex = /https?:\/\/(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|rb\.gy|is\.gd)/i;
@@ -560,6 +579,130 @@
       }
 
       return reasons;
+    }
+
+    function decodeBase64Url(str) {
+      if (!str) return "";
+      const norm = str.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = norm.length % 4 ? "=".repeat(4 - (norm.length % 4)) : "";
+      const binary = atob(norm + pad);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+    }
+
+    function extractBodyAndImages(payload) {
+      let body = "";
+      const images = [];
+
+      function walk(part) {
+        if (!part) return;
+        const mime = (part.mimeType || "").toLowerCase();
+        const data = part.body && part.body.data ? decodeBase64Url(part.body.data) : "";
+
+        if (mime === "text/html" && data) {
+          body = data;
+        } else if (mime === "text/plain" && data && !body) {
+          body = data;
+        } else if (mime.startsWith("image/") && part.body && part.body.data) {
+          const b64 = part.body.data.replace(/-/g, "+").replace(/_/g, "/");
+          images.push(`data:${mime};base64,${b64}`);
+        }
+
+        if (Array.isArray(part.parts)) {
+          part.parts.forEach(walk);
+        }
+      }
+
+      walk(payload);
+      return { body, images };
+    }
+
+    function processIncomingBatch(items) {
+      const cleanArr = loadArr(CLEAN_KEY);
+      const blockedArr = loadArr(BLOCKED_KEY);
+      const existingIds = new Set([...cleanArr.map(x => x.id), ...blockedArr.map(x => x.id)]);
+
+      let accepted = 0;
+      let deletedByFilter = 0;
+
+      items.forEach((msg) => {
+        if (!msg || !msg.id || existingIds.has(msg.id)) return;
+        existingIds.add(msg.id);
+
+        const reasons = inspectThreat(msg);
+        if (reasons.length > 0) {
+          blockedArr.unshift({ ...msg, reasons });
+          deletedByFilter++;
+        } else {
+          cleanArr.unshift(msg);
+          accepted++;
+        }
+      });
+
+      saveArr(CLEAN_KEY, cleanArr);
+      saveArr(BLOCKED_KEY, blockedArr);
+      renderList();
+      return { accepted, deletedByFilter };
+    }
+
+    async function fetchGmailMessages() {
+      const auth = loadAuth();
+      if (!auth.token || Date.now() >= (auth.expiresAt || 0)) {
+        showAlert("Clique em 'Fazer login com Google' para autorizar o Gmail.", true);
+        return;
+      }
+
+      try {
+        if (!auth.email) {
+          const profileRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/profile", {
+            headers: { Authorization: "Bearer " + auth.token }
+          });
+          if (profileRes.ok) {
+            const profile = await profileRes.json();
+            if (profile.emailAddress) {
+              saveAuth({ ...auth, email: profile.emailAddress });
+              updateGoogleUI();
+            }
+          }
+        }
+
+        const listRes = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=15", {
+          headers: { Authorization: "Bearer " + auth.token }
+        });
+        if (!listRes.ok) throw new Error("Falha ao listar mensagens do Gmail (" + listRes.status + ")");
+        const listData = await listRes.json();
+        const refs = Array.isArray(listData.messages) ? listData.messages : [];
+
+        const fetched = [];
+        for (const ref of refs) {
+          const msgRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${encodeURIComponent(ref.id)}?format=full`, {
+            headers: { Authorization: "Bearer " + auth.token }
+          });
+          if (!msgRes.ok) continue;
+          const full = await msgRes.json();
+          const headers = (full.payload && full.payload.headers) || [];
+          const getH = (name) => {
+            const h = headers.find(x => (x.name || "").toLowerCase() === name.toLowerCase());
+            return h ? h.value : "";
+          };
+          const { body, images } = extractBodyAndImages(full.payload || {});
+          fetched.push({
+            id: full.id,
+            from: getH("From") || "remetente@gmail.com",
+            to: getH("To") || loadAuth().email || "usuario@gmail.com",
+            subject: getH("Subject") || "(Sem assunto)",
+            body: body || full.snippet || "",
+            images,
+            date: getH("Date") || new Date(Number(full.internalDate || Date.now())).toLocaleString("pt-BR")
+          });
+        }
+
+        const { accepted, deletedByFilter } = processIncomingBatch(fetched);
+        showAlert(`Gmail atualizado: ${accepted} recebido(s) e ${deletedByFilter} deletado(s) pelo filtro.`);
+      } catch (err) {
+        showAlert("Erro ao buscar Gmail: " + err.message, true);
+      }
     }
 
     function sanitizeHtml(html) {
@@ -586,138 +729,6 @@
       const div = document.createElement("div");
       div.innerHTML = String(str || "");
       return (div.textContent || div.innerText || "").trim();
-    }
-
-    function updateGmailStatus() {
-      const cfg = loadGmailCfg();
-      const el = document.getElementById("gmailStatus");
-      if (cfg.email) {
-        el.innerHTML = `Conta conectada: <strong>${cfg.email}</strong>`;
-      } else {
-        el.innerHTML = `Conta conectada: <strong>Nenhuma</strong>`;
-      }
-    }
-
-    async function connectGmail() {
-      const email = document.getElementById("gmailAddress").value.trim().toLowerCase();
-      const feedUrl = document.getElementById("gmailFeedUrl").value.trim();
-      if (!email || !email.includes("@")) {
-        showAlert("Informe um endereço de Gmail válido.", true);
-        return;
-      }
-      saveGmailCfg({ email, feedUrl });
-      updateGmailStatus();
-      showAlert(`Gmail ${email} conectado!`);
-      if (feedUrl) {
-        await syncGmailNow(false);
-      }
-    }
-
-    function disconnectGmail() {
-      saveGmailCfg({ email: "", feedUrl: "" });
-      document.getElementById("gmailAddress").value = "";
-      document.getElementById("gmailFeedUrl").value = "";
-      updateGmailStatus();
-      showAlert("Gmail desconectado.");
-    }
-
-    function processIncomingBatch(items) {
-      const cleanArr = loadArr(CLEAN_KEY);
-      const blockedArr = loadArr(BLOCKED_KEY);
-      const existingIds = new Set([...cleanArr.map(x => x.id), ...blockedArr.map(x => x.id)]);
-
-      let accepted = 0;
-      let deletedByFilter = 0;
-
-      items.forEach((raw, idx) => {
-        const msg = {
-          id: String(raw.id || ("gm_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5))),
-          from: String(raw.from || raw.sender || "remetente@gmail.com"),
-          to: String(raw.to || loadGmailCfg().email || "usuario@gmail.com"),
-          subject: String(raw.subject || "(Sem assunto)"),
-          body: String(raw.body || raw.html || raw.text || raw.content || ""),
-          images: Array.isArray(raw.images) ? raw.images.filter(Boolean) : (raw.image ? [raw.image] : []),
-          date: String(raw.date || new Date().toLocaleString("pt-BR"))
-        };
-
-        if (existingIds.has(msg.id)) return;
-        existingIds.add(msg.id);
-
-        const reasons = inspectThreat(msg);
-        if (reasons.length > 0) {
-          blockedArr.unshift({ ...msg, reasons });
-          deletedByFilter++;
-        } else {
-          cleanArr.unshift(msg);
-          accepted++;
-        }
-      });
-
-      saveArr(CLEAN_KEY, cleanArr);
-      saveArr(BLOCKED_KEY, blockedArr);
-      renderList();
-      return { accepted, deletedByFilter };
-    }
-
-    async function syncGmailNow(silent = false) {
-      const cfg = loadGmailCfg();
-      const url = document.getElementById("gmailFeedUrl").value.trim() || cfg.feedUrl;
-      if (!url) {
-        if (!silent) showAlert("Informe a URL do feed/JSON do Gmail para buscar mensagens.", true);
-        return;
-      }
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data.messages) ? data.messages : []);
-        const { accepted, deletedByFilter } = processIncomingBatch(list);
-        if (!silent) {
-          showAlert(`Sincronizado: ${accepted} recebido(s) e ${deletedByFilter} deletado(s) pelo filtro.`);
-        }
-      } catch (err) {
-        if (!silent) showAlert("Erro ao buscar Gmail: " + err.message, true);
-      }
-    }
-
-    function ingestGmailMessage() {
-      const cfg = loadGmailCfg();
-      const from = document.getElementById("inFrom").value.trim() || "remetente@gmail.com";
-      const to = cfg.email || "usuario@gmail.com";
-      const subject = document.getElementById("inSubject").value.trim() || "(Sem assunto)";
-      const body = document.getElementById("inBody").value.trim();
-      const imgUrl = document.getElementById("inImgUrl").value.trim();
-      const images = [];
-      if (uploadedImg) {
-        images.push(uploadedImg);
-      } else if (imgUrl && (imgUrl.startsWith("http://") || imgUrl.startsWith("https://") || imgUrl.startsWith("data:image/"))) {
-        images.push(imgUrl);
-      }
-
-      const { accepted, deletedByFilter } = processIncomingBatch([{
-        id: "m_" + Date.now(),
-        from,
-        to,
-        subject,
-        body,
-        images,
-        date: new Date().toLocaleString("pt-BR")
-      }]);
-
-      document.getElementById("inFrom").value = "";
-      document.getElementById("inSubject").value = "";
-      document.getElementById("inImgUrl").value = "";
-      document.getElementById("inImgFile").value = "";
-      document.getElementById("inBody").value = "";
-      uploadedImg = "";
-
-      if (deletedByFilter > 0) {
-        setTab("blocked");
-        showAlert("Ameaça detectada e deletada automaticamente pelo filtro!", true);
-      } else if (accepted > 0) {
-        setTab("clean");
-        showAlert("E-mail seguro recebido do Gmail!");
-      }
     }
 
     function setTab(tab) {
@@ -751,7 +762,7 @@
       }
 
       container.innerHTML = filtered.map(m => {
-        const hasImg = (Array.isArray(m.images) && m.images.length > 0) || /<img\b/i.test(m.body || "");
+        const hasImg = (Array.isArray(m.images) && m.images.length > 0) || /<img/i.test(m.body || "");
         const imgTag = hasImg ? ' <span style="color:var(--accent); font-size:11px;">[imagem]</span>' : "";
         const reasonsHtml = Array.isArray(m.reasons) && m.reasons.length
           ? `<div class="reason-pill">Deletado: ${m.reasons.join(" • ")}</div>`
@@ -820,10 +831,9 @@
       showAlert("Mensagem apagada.");
     }
 
-    const initCfg = loadGmailCfg();
-    document.getElementById("gmailAddress").value = initCfg.email || "";
-    document.getElementById("gmailFeedUrl").value = initCfg.feedUrl || "";
-    updateGmailStatus();
+    document.getElementById("googleClientId").value = localStorage.getItem(CLIENT_ID_KEY) || "";
+    updateGoogleUI();
+    parseOAuthFragment();
     renderList();
   </script>
 </body>
